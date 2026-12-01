@@ -21,7 +21,7 @@ DATA_FILES = [f.name for f in ss.data_files()]
 # ------------------------------------------------------------------- rule 1: every entry tagged, and what a tag needs
 def test_rule1_every_entry_is_tagged_cited_and_complete():
     table = ss.all_entries()
-    assert len(table) == 189
+    assert len(table) == 191
     for key, e in table.items():
         assert e.source in ss.SOURCES and e.cite, key
         if e.source == "spec":
@@ -44,6 +44,47 @@ def _rapp_gap_db(p: float) -> float:
     u = gA/Asat = (10^(p/10) − 1)^(1/(2p)), so P1dB = Asat² u² 10^(−0.1) and Psat = Asat²."""
     u = (10 ** (p / 10) - 1) ** (1 / (2 * p))
     return 1.0 - 20 * math.log10(u)
+
+
+def _rapp_drop_db(pin_dbm: float, p: float, p1db_dbm: float) -> float:
+    """Gain drop (dB) of the same Rapp AM/AM with its 1 dB point at p1db_dbm (input):
+    (A/Asat)^(2p) = (10^(p/10) − 1) · 10^(p (Pin − P1dB) / 10), drop = (10/p) log10(1 + that)."""
+    return 10.0 / p * math.log10(1.0 + (10 ** (p / 10) - 1.0) * 10 ** (p * (pin_dbm - p1db_dbm) / 10))
+
+
+def _golden_min(f, lo: float, hi: float, tol: float = 1e-10) -> float:
+    g = (math.sqrt(5) - 1) / 2
+    c, d = hi - g * (hi - lo), lo + g * (hi - lo)
+    while hi - lo > tol:
+        if f(c) < f(d):
+            hi = d
+        else:
+            lo = c
+        c, d = hi - g * (hi - lo), lo + g * (hi - lo)
+    return (lo + hi) / 2
+
+
+def _rapp_knee_fit(v, key: str, gain_field: str) -> dict:
+    """fmcw_radar#65: Rapp p fitted to a measured compression curve, its 1 dB point pinned at the original's
+    IP1dB.  Main: small-signal gain = the lowest-input point; *_free_gain: that gain fitted too (closed form)."""
+    e = v(key)
+    x, y, p1 = e["pin_dbm"], e[gain_field], e["ip1db_dbm"]
+
+    def pinned(p):
+        return [(y[0] - yi) - _rapp_drop_db(xi, p, p1) for xi, yi in zip(x, y, strict=True)]
+
+    def free(p):
+        m = [_rapp_drop_db(xi, p, p1) for xi in x]
+        g0 = sum(yi + mi for yi, mi in zip(y, m, strict=True)) / len(y)
+        return [(g0 - yi) - mi for yi, mi in zip(y, m, strict=True)], g0
+
+    p = _golden_min(lambda q: sum(r * r for r in pinned(q)), 0.2, 10.0)
+    pf = _golden_min(lambda q: sum(r * r for r in free(q)[0]), 0.2, 10.0)
+    r, (rf, g0f) = pinned(p), free(pf)
+    return {"p": p, "p1db_pinned_dbm": p1, "g0_db": y[0], "residual_rms_db": math.sqrt(sum(a * a for a in r) / len(r)),
+            "residual_max_db": max(abs(a) for a in r), "n_points": len(x), "p_free_gain": pf, "g0_free_gain_db": g0f,
+            "residual_rms_free_gain_db": math.sqrt(sum(a * a for a in rf) / len(rf)),
+            "residual_max_free_gain_db": max(abs(a) for a in rf)}
 
 
 def _solve_p(gap_db: float) -> float:
@@ -150,6 +191,11 @@ RECOMPUTE = {
         lambda v: _solve_p(v("pa60.asada_eumc2011")["psat_dbm"] - v("pa60.asada_eumc2011")["p1db_dbm"]), 0.001),
     "itu_p676.gamma_o_dry_sea_level": (_p676_points, 0.0005),
     "itu_p676.gamma_o_dry_sea_level_peak": (_p676_peak, 0.005),
+    # fmcw_radar#65: the Rapp knee of the two measured 60 GHz receiver compression curves (#59), kept to 3 decimals
+    "rx60.rx_moody2023_rapp_p": (
+        lambda v: _rapp_knee_fit(v, "rx60.rx_moody2023_compression", "conversion_gain_db"), 0.0006),
+    "rx60.amp_spasaro2024_rapp_p": (
+        lambda v: _rapp_knee_fit(v, "rx60.amp_spasaro2024_compression", "gt_db"), 0.0006),
     "isolation.tx_rx_tue2018_no_ebg_min_db": (
         lambda v: v("isolation.tx_rx_tue2018")["with_ebg_db"] - v("isolation.tx_rx_tue2018")["improvement_max_db"],
         0.0),
@@ -177,6 +223,23 @@ def test_rule2_the_rapp_closed_form_matches_the_other_end():
     Asada's 4.6 dB and TGad EM's p = 0.81 its 9.5 dB (both the entries' own text)."""
     assert _rapp_gap_db(1.286) == pytest.approx(4.60, abs=0.005)
     assert _rapp_gap_db(0.81) == pytest.approx(9.5, abs=0.05)
+
+
+def test_the_fitted_rapp_knees_are_one_db_down_at_the_pinned_point_and_softer_than_p_2():
+    """fmcw_radar#65: the gain-drop form used for the fits is the closed form above (1 dB at P1dB, and
+    Psat − P1dB from the same p); both measured receivers are softer than the p = 2 the siblings assume."""
+    for key in ("rx60.rx_moody2023_rapp_p", "rx60.amp_spasaro2024_rapp_p"):
+        e = ss.value(key)
+        assert _rapp_drop_db(e["p1db_pinned_dbm"], e["p"], e["p1db_pinned_dbm"]) == pytest.approx(1.0, abs=1e-12)
+        assert e["p"] < 2 and e["p_free_gain"] < 2
+        assert e["residual_rms_free_gain_db"] <= e["residual_rms_db"]
+    moody = ss.value("rx60.rx_moody2023_rapp_p")
+    assert moody["p1db_pinned_dbm"] == ss.value("rx60.rx_moody2023_compression")["ip1db_dbm"]
+    # the two helpers describe one curve: with the input 1 dB point at 0 dBm and unit small-signal gain the output
+    # 1 dB point is −1 dBm, so the output far above it saturates at Psat = (Psat − OP1dB) − 1 = _rapp_gap_db(p) − 1
+    big = 40.0
+    p_out_sat = big - _rapp_drop_db(big, moody["p"], 0.0)
+    assert p_out_sat == pytest.approx(_rapp_gap_db(moody["p"]) - 1.0, abs=1e-3)
 
 
 # ------------------------------------------------------------------- rule 3: global keys with a domain prefix
@@ -280,7 +343,7 @@ def test_rule5_holds_over_the_whole_data_directory():
     for tag in ss.SOURCES:
         out = subprocess.run(["grep", "-h", "-c", f"source: {tag}", *files], capture_output=True, text=True)
         assert sum(int(n) for n in out.stdout.split()) == len(ss.by_source(tag)), tag
-    assert {t: len(ss.by_source(t)) for t in ss.SOURCES} == {"spec": 171, "survey": 2, "assumed": 0, "derived": 16}
+    assert {t: len(ss.by_source(t)) for t in ss.SOURCES} == {"spec": 171, "survey": 2, "assumed": 0, "derived": 18}
 
 
 def test_rule5_no_tag_spelling_outside_tag_lines_anywhere_in_the_package():

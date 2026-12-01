@@ -3,6 +3,14 @@
 本文件按倒序记录实质性进展 —— 最新条目在本行正下方。每条保持简短（摘要 + 指针），
 结论沉淀进 `cairn/<topic>.md`。
 
+## 2026-12-01 · #66（jcas60）：60 GHz 封装内天线、耦合、移相器与失配（feat/issue66-array60）
+
+- 三个子代理分查耦合、嵌入单元、通道失配；本库对照下载的原文逐句复核，另从 BGT60ATR24AIP Table 45 补上子代理漏掉的天线级隔离 25 dB。
+- 建 11 条 spec（新前缀 `array60`）：Infineon 4 颗 AiP 的单元增益（3.0 / 3.5 / 3.5 dBi typ，LTR11 6 dBi）、间距（2.35 / 2.5 mm ≈ λ/2）、天线级隔离（25 / 25 / 35 dB）；TI IWR6843AOP EVM ~5 dBi、勘误 ANA#30（测角 ~8°）与 ANA#31（NF +2.7 dB）；移相器 5.625° × 64、4.5°、单通道 < 0.4 dB / < 6°；AWR2243（76–81 GHz）失配随温度 ±0.5 dB / ±3°。
+- 没有查到：逐单元 S_ij 与相位、扫描损失、57–71 GHz 通道间失配。
+- 环境放行了 pure.tue.nl、par.nsf.gov、ietresearch.onlinelibrary.wiley.com、pmc.ncbi.nlm.nih.gov（用户批准）；下载 Adela 论文时会话的权限检查以"未授权访问"拒绝，没有绕，留给用户定。
+- 共享表 191 → 202（spec 182）；209 个测试（207 通过，2 跳过）。
+
 ## 2026-12-01 · #65（fmcw_radar）：两条压缩曲线的 Rapp 膝部 p 建成 derived（feat/issue65-rapp-knee）
 
 - fmcw 要用实测曲线换掉占位 p = 2；jcas60 同日开了 #66（阵列耦合、嵌入单元、通道失配），三个子代理在查。

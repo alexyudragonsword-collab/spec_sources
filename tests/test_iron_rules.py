@@ -21,7 +21,7 @@ DATA_FILES = [f.name for f in ss.data_files()]
 # ------------------------------------------------------------------- rule 1: every entry tagged, and what a tag needs
 def test_rule1_every_entry_is_tagged_cited_and_complete():
     table = ss.all_entries()
-    assert len(table) == 202
+    assert len(table) == 204
     for key, e in table.items():
         assert e.source in ss.SOURCES and e.cite, key
         if e.source == "spec":
@@ -343,7 +343,7 @@ def test_rule5_holds_over_the_whole_data_directory():
     for tag in ss.SOURCES:
         out = subprocess.run(["grep", "-h", "-c", f"source: {tag}", *files], capture_output=True, text=True)
         assert sum(int(n) for n in out.stdout.split()) == len(ss.by_source(tag)), tag
-    assert {t: len(ss.by_source(t)) for t in ss.SOURCES} == {"spec": 182, "survey": 2, "assumed": 0, "derived": 18}
+    assert {t: len(ss.by_source(t)) for t in ss.SOURCES} == {"spec": 184, "survey": 2, "assumed": 0, "derived": 18}
 
 
 def test_rule5_no_tag_spelling_outside_tag_lines_anywhere_in_the_package():
@@ -830,3 +830,19 @@ def test_the_phase_shifter_and_mismatch_figures_are_quoted_and_the_76_ghz_one_sa
     assert "Phase mismatch variation (over temperature) ±3" in awr.quote
     assert "~8 deg error" in ss.survey("array60.iwr6843aop_aoa_mismatch").quote
     assert "about 2.7dB for Rx2 & Rx4" in ss.survey("isolation.iwr6843aop_tx_coupling_nf").quote
+
+
+def test_the_adela_readings_agree_with_the_thesis_text():
+    """jcas60#66: the read-off points of Adela's Fig. 3.22 and 4.3 agree with what the thesis says in words: the
+    worst measured TX-RX coupling is about 17 dB (TX-RX2), the two λ/2-spaced receivers differ by about 4 dB at
+    58-59 GHz, and beyond half a wavelength the H-plane coupling falls much faster than the E-plane one."""
+    on = ss.survey("isolation.adela2019_onchip_tx_rx").value
+    assert -max(max(on["s21_tx_rx1_db"]), max(on["s21_tx_rx2_db"])) == pytest.approx(on["isolation_worst_db"], abs=0.5)
+    gap = max(a - b for a, b in zip(on["s21_tx_rx2_db"], on["s21_tx_rx1_db"], strict=True))
+    assert gap == pytest.approx(4.3, abs=0.5)
+    pc = ss.survey("isolation.adela2019_patch_coupling_vs_spacing")
+    e = dict(zip(pc.value["e_spacing_lambda"], pc.value["e_s21_db"], strict=True))
+    h = dict(zip(pc.value["h_spacing_lambda"], pc.value["h_s21_db"], strict=True))
+    assert (h[0.5] - h[2.0]) > 3 * (e[0.5] - e[2.0])
+    assert "the H-plane coupling" in pc.quote and "E-plane changes less significantly" in pc.quote
+    assert "about 17 dB" in ss.survey("isolation.adela2019_onchip_tx_rx").quote

@@ -21,7 +21,7 @@ DATA_FILES = [f.name for f in ss.data_files()]
 # ------------------------------------------------------------------- rule 1: every entry tagged, and what a tag needs
 def test_rule1_every_entry_is_tagged_cited_and_complete():
     table = ss.all_entries()
-    assert len(table) == 191
+    assert len(table) == 202
     for key, e in table.items():
         assert e.source in ss.SOURCES and e.cite, key
         if e.source == "spec":
@@ -248,7 +248,7 @@ FILE_PREFIXES = {
     "adpll60.yaml": {"adpll60"},
     "atmosphere.yaml": {"itu_p676"},
     "energy.yaml": {"horowitz2014", "adc_survey", "deepscale"},
-    "frontend60.yaml": {"rx60", "isolation", "antenna60"},
+    "frontend60.yaml": {"rx60", "isolation", "antenna60", "array60"},
     "ieee802153c.yaml": {"tg3c"},
     "ieee80211.yaml": {"tgad_em", "ieee80211", "ieee80211ac", "ieee80211be", "ieee80211ay", "ieee80211bf", "dmg",
                        "edmg"},
@@ -343,7 +343,7 @@ def test_rule5_holds_over_the_whole_data_directory():
     for tag in ss.SOURCES:
         out = subprocess.run(["grep", "-h", "-c", f"source: {tag}", *files], capture_output=True, text=True)
         assert sum(int(n) for n in out.stdout.split()) == len(ss.by_source(tag)), tag
-    assert {t: len(ss.by_source(t)) for t in ss.SOURCES} == {"spec": 171, "survey": 2, "assumed": 0, "derived": 18}
+    assert {t: len(ss.by_source(t)) for t in ss.SOURCES} == {"spec": 182, "survey": 2, "assumed": 0, "derived": 18}
 
 
 def test_rule5_no_tag_spelling_outside_tag_lines_anywhere_in_the_package():
@@ -795,3 +795,38 @@ def test_brpifs_is_the_44_us_the_public_drafts_quote():
     assert "BRPIFS (44 us)" in e.quote and "BRPIFS=44 us" in e.quote and "aBRPIFS 20usec" not in e.quote
     assert e.value["sifs_s"] < e.value["brpifs_s"]
 
+
+
+# ------------------------------------------------------------------- jcas60#66: 60 GHz AiP elements, coupling, mismatch
+def test_the_aip_elements_sit_about_half_a_wavelength_apart_and_quote_their_gains():
+    """jcas60#66: the Infineon AiP receive antennas are array elements about λ/2 apart at 60 GHz, their
+    'single antenna' gains are 3-3.5 dBi typ (well under a 10 dBi element), and every gain and isolation
+    field is printed in its own quote; the antenna-level isolation is below the chip-channel one."""
+    half_wave_mm = 299.792458 / 60.0 / 2
+    tr13c, atr24, cutr = (ss.survey(k) for k in ("antenna60.bgt60tr13c_aip", "antenna60.bgt60atr24aip_aip",
+                                                   "antenna60.bgt60cutr13aip_aip"))
+    assert tr13c.value["rx_spacing_mm"] == pytest.approx(half_wave_mm, rel=0.01)
+    assert "lambda over 2" in tr13c.quote
+    assert cutr.value["rx_spacing_mm"] == pytest.approx(half_wave_mm, rel=0.07)
+    assert tr13c.value["gain_rx_dbi"][1] == atr24.value["gain_rx_dbi_typ"] == 3.5
+    assert cutr.value["gain_rx_dbi_typ"] == 3.0
+    assert "GRX dBi 2.0 3.5 5.0 Antenna gain of a single RX antenna" in tr13c.quote
+    assert "GRX - 3.5 - dBi Antenna gain of a single RX antenna" in atr24.quote
+    assert "ISOTX_RX - 25 - dB Isolation from TX antenna to RX antenna in package" in atr24.quote
+    assert cutr.value["tx_rx_isolation_db_typ"] < cutr.value["chip_tx_rx_isolation_db_typ"]
+    assert "ISOTX_RX - 25 - dB" in cutr.quote and "30 dB Tx-to-Rx isolation" in cutr.quote   # the brief disagrees
+    ltr11 = ss.survey("antenna60.bgt60ltr11aip_aip")
+    assert "TX-RX isolation on antenna level – 35 – dB @ Freq = 61.25 GHz" in ltr11.quote
+
+
+def test_the_phase_shifter_and_mismatch_figures_are_quoted_and_the_76_ghz_one_says_so():
+    """jcas60#66: no 57-71 GHz part publishes channel-to-channel mismatch; the 76-81 GHz AWR2243 numbers
+    stand in and carry their band; phase-shifter steps and accuracies are the datasheets' own rows."""
+    ps = ss.survey("array60.iwr6243_phase_shifter")
+    assert ps.value["resolution_deg"] * ps.value["settings"] == 360.0
+    assert "Phase shifter accuracy -11.25 +16.875" in ps.quote and "with run time calibrations enabled" in ps.quote
+    awr = ss.survey("array60.awr2243_mismatch")
+    assert awr.value["band_ghz"] == [76.0, 81.0] and "不是 60 GHz" in awr.note
+    assert "Phase mismatch variation (over temperature) ±3" in awr.quote
+    assert "~8 deg error" in ss.survey("array60.iwr6843aop_aoa_mismatch").quote
+    assert "about 2.7dB for Rx2 & Rx4" in ss.survey("isolation.iwr6843aop_tx_coupling_nf").quote

@@ -85,7 +85,12 @@ NEW = {"isolation.tx_rx_tue2018_no_ebg_min_db",
        # fmcw_radar#46: occupied bandwidth (47 CFR 2.1049) and FCC 23-35 para. 62 on measuring it
        "fcc15255.radar_occupied_bandwidth", "fcc2.occupied_bandwidth",
        # fmcw_radar#65 (spec_sources#65): the Rapp knee fitted to the two compression curves of #59
-       "rx60.rx_moody2023_rapp_p", "rx60.amp_spasaro2024_rapp_p"}
+       "rx60.rx_moody2023_rapp_p", "rx60.amp_spasaro2024_rapp_p",
+       # jcas60#66: 60 GHz antenna-in-package elements and coupling, phase shifters and channel mismatch
+       "antenna60.bgt60tr13c_aip", "antenna60.bgt60atr24aip_aip", "antenna60.bgt60cutr13aip_aip",
+       "antenna60.bgt60ltr11aip_aip", "antenna60.iwr6843aop_evm", "isolation.iwr6843aop_tx_coupling_nf",
+       "array60.iwr6243_phase_shifter", "array60.bgt60cutr13aip_phase_shifter", "array60.chauhan2021_rx_channel",
+       "array60.awr2243_mismatch", "array60.iwr6843aop_aoa_mismatch"}
 #: migrated entries since read in the original (milestone 2): survey -> spec. Their value and unit
 #: still equal the source table; tag, cite, note, quote and section are the verification's own.
 VERIFIED = {k: "0.3.0 (IEEE 802.11-09/0296r16)" for k in (
@@ -258,7 +263,7 @@ def test_every_shared_entry_is_accounted_for():
     mmw = {_now(k) for k, e in fixture_entries(MMW60).items() if e["source"] != "assumed" and k not in MMW60_STAYS}
     ucie = set(ss.legacy_keys("d2d_link").values())
     assert set(ss.all_entries()) == mmw | ucie | NEW
-    assert len(mmw) + len(ucie) + len(NEW) == 63 + 16 + 112 == 191
+    assert len(mmw) + len(ucie) + len(NEW) == 63 + 16 + 123 == 202
     assert set(CHANGED) <= set(ss.all_entries())
 
 

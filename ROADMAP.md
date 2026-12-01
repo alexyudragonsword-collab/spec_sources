@@ -20,6 +20,7 @@
 - 它在 #15 里选了只算氧气，信道不含水汽，记在它自己的 ROADMAP。以后要算总气体衰减，本库再补 P.676 Table 2 与水汽那一支，并先定 1013.25 hPa 按总压还是干空气压读。
 
 ### jcas60 —— pin 在 `98b1d1b`，jcas60#13 已验收，#54、#57、#59 已由它关闭
+- **#66（2026-12-01 开）**：公开材料能答的已建 11 条（见 CHANGELOG），其余写明"没有查到"。**待用户定**：Adela 博士论文（TU/e 2019，pure.tue.nl，开放获取，可能有逐单元收发耦合）——环境已放行该主机，但会话的权限检查拒了下载；par.nsf.gov（UC Irvine 的 60 GHz 嵌入单元论文、Pi-Radio 全数字阵列）、ietresearch.onlinelibrary.wiley.com（Aziz 2019，λ/2 相邻列 |S12|）、pmc.ncbi.nlm.nih.gov（PMC7244720）同样已放行、未试。TI / Infineon 方向图在 45° / 60° 的读图值没有建条目。jcas60 重新 pin 后由它关 #66。
 - 它自己记了：压缩曲线全点拟合的 p（0.898 / 1.618）比它表里沿用 fmcw_radar 的占位 p = 2 缓，换不换要与 fmcw_radar 一起定，留给用户（fmcw_radar 在 #65 定了换成 Moody 的 p = 1.544；jcas60 的口径 1.618 也在同一条目的 `p_free_gain` 里）；L-STF 那一条（+4.95 dB）定为做不了。它提了一句备忘（不是请求）：`dmg.sc_ppdu_chips#data_chips` 的文字公式 "N_BLKS*512 + 64" 与 `dmg.phy_params` 的 `sc_block_chips` / `sc_gi_chips` 一致，它断言这句写法不变——本库改这句文字时它会红。
 - 802.11bf 里公开材料没有的：单站是否要求全双工 / 独立接收链；非 EDMG 的 DMG 感知只限 2.16 GHz 的明文；信道聚合时的感知；'Number of Instances per Burst' 改名后的字段名；间隔字段的取值范围（本库只按字节数推了上限）；采纳文本里指明估信道用哪一段的句子；TRN 的 π/2 旋转从哪个 n 起算。
 

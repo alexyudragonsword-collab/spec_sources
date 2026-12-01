@@ -3,6 +3,14 @@
 本文件按倒序记录实质性进展 —— 最新条目在本行正下方。每条保持简短（摘要 + 指针），
 结论沉淀进 `cairn/<topic>.md`。
 
+## 2026-12-01 · #65（fmcw_radar）：两条压缩曲线的 Rapp 膝部 p 建成 derived（feat/issue65-rapp-knee）
+
+- fmcw 要用实测曲线换掉占位 p = 2；jcas60 同日开了 #66（阵列耦合、嵌入单元、通道失配），三个子代理在查。
+- 复现了两家各自的数：fmcw 的口径（G0 = 最小输入那点）Moody 1.544 / Spasaro 0.904，残差 0.143 / 0.032 dB；jcas60 的口径（G0 一起拟合）1.618 / 0.898，残差 0.085 / 0.005 dB。差别在最小输入那点按模型已压缩 0.139 / 0.025 dB。主值用 fmcw 的口径（与 Moody 原文 "24.5dB" = 25.5 − 1 的定义一致），另一组放 `*_free_gain`。
+- `RECOMPUTE` 纯 Python 复算（黄金分割），另加一个测试：钉住点下降恰 1 dB、两条都比 p = 2 缓、远高于 P1dB 时输出饱和在 `_rapp_gap_db(p)` − 1（与 Psat 形式是同一条曲线）。p 改 0.01 即红。
+- 读法：Moody Fig. 7(b) 纵轴 "SSB Conversion Gain (dB)"（看过原图），OSTI 2004750 第 18 页 "IP1dB limited by mixer GM-cell"；中频、单音、AM/PM 原文没有。BGT60TR13C 的 P1dB 条件栏空着，原文没有口径。
+- 共享表 189 → 191（derived 18）；207 个测试（205 通过，2 跳过）。三个库都 vendor `frontend60.yaml`，需重新 pin，值没变。
+
 ## 2026-11-27 · 验收 jcas60 的 #59 重新 pin：`da54721`（jcas60#12），再跟到 `98b1d1b`（jcas60#13）（feat/accept-jcas60-59）
 
 - jcas60 在 #59 回报并关了 #59。#12 压缩为 `348c536`（分支 `fd35a2b` 预期 → `2879073` 只换 pin → `6020559` 用上），#13 压缩为 `f7fece6`（父 `348c536`，只换 pin）。压缩提交与分支末端内容相同。

@@ -83,7 +83,9 @@ NEW = {"isolation.tx_rx_tue2018_no_ebg_min_db",
        "edmg.golay_sequences_long", "rx60.amp_spasaro2024_compression", "rx60.rx_moody2023_compression",
        "rx60.radar_bgt60tr13c",
        # fmcw_radar#46: occupied bandwidth (47 CFR 2.1049) and FCC 23-35 para. 62 on measuring it
-       "fcc15255.radar_occupied_bandwidth", "fcc2.occupied_bandwidth"}
+       "fcc15255.radar_occupied_bandwidth", "fcc2.occupied_bandwidth",
+       # fmcw_radar#65 (spec_sources#65): the Rapp knee fitted to the two compression curves of #59
+       "rx60.rx_moody2023_rapp_p", "rx60.amp_spasaro2024_rapp_p"}
 #: migrated entries since read in the original (milestone 2): survey -> spec. Their value and unit
 #: still equal the source table; tag, cite, note, quote and section are the verification's own.
 VERIFIED = {k: "0.3.0 (IEEE 802.11-09/0296r16)" for k in (
@@ -256,7 +258,7 @@ def test_every_shared_entry_is_accounted_for():
     mmw = {_now(k) for k, e in fixture_entries(MMW60).items() if e["source"] != "assumed" and k not in MMW60_STAYS}
     ucie = set(ss.legacy_keys("d2d_link").values())
     assert set(ss.all_entries()) == mmw | ucie | NEW
-    assert len(mmw) + len(ucie) + len(NEW) == 63 + 16 + 110 == 189
+    assert len(mmw) + len(ucie) + len(NEW) == 63 + 16 + 112 == 191
     assert set(CHANGED) <= set(ss.all_entries())
 
 

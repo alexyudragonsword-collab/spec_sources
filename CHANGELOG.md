@@ -7,6 +7,7 @@
 
 `reader.py` 没动。
 
+- **`fmcw_radar` 需重新 pin、`jcas60` 需重新 pin、`mmw60_trx` 需重新 pin（fmcw_radar#65，本库 #65）**：三者都 vendor 的 `data/frontend60.yaml` 新增两条 derived：`rx60.rx_moody2023_rapp_p`、`rx60.amp_spasaro2024_rapp_p`。原有条目一条没动，指纹不该动。fmcw_radar 要读前一条换掉它的占位 p；jcas60、mmw60_trx 现在不读。
 - **fmcw_radar 为 #46 重新 pin，已在 fmcw_radar#46 pin 到 `98b1d1b` 并验收（见下）；jcas60 也已在 jcas60#13 pin 到 `98b1d1b` 并验收（见下）；`mmw60_trx` 需重新 pin（fmcw_radar#46）**：三者都 vendor 的 `data/regulatory.yaml` 新增 `fcc15255.radar_occupied_bandwidth` 与 `fcc2.occupied_bandwidth`，`fcc15255.radar_61_61p5` 的 note 加了一句指向它们。原有条目的值都没动：fmcw_radar 按条登记的 44 个 `fcc15255.*` 引用不变，指纹不该动。jcas60、mmw60_trx 不读这几条。
 - **fmcw_radar 为 #59 重新 pin（补记），已一并 pin 到 `98b1d1b` 并验收（见下）**：下一行漏了它。fmcw_radar 也 vendor `data/frontend60.yaml`，#59 在里面新增 3 条 `rx60.*`，原有条目没动，它登记的引用不变、指纹不该动。2026-11-26 在 fmcw_radar#46 的答复里告诉了它，PIN `98b1d1b` 把 #54、#59、#46 的三个文件一并跟上。
 - **jcas60 为 #59 重新 pin，已在 jcas60#12 pin 到 `da54721`、jcas60#13 跟到 `98b1d1b` 并验收（见下）；`mmw60_trx` 需重新 pin（#59）**：两者都 vendor 的 `data/ieee80211.yaml` 与 `data/frontend60.yaml` 变了：新增 `edmg.golay_sequences_long` 与 3 条 `rx60.*`；`ieee80211bf.dmg_bistatic_ppdu` 的 `spacing` **改了值**（更正，见下）并加了字段；`dmg.phy_timing` 的 `brpifs_s` **改了值** 2.0e-05 → 4.4e-05（更正，见下）。jcas60 读 `dmg.phy_timing#brpifs_s`（C 行的空口时间与对照表），它的数会动；mmw60_trx 只读这条的 `sbifs_s` 与 `control_preamble_s`，也不读其余几条。
@@ -20,6 +21,12 @@
 - **`mmw60_trx` 要为 #43 重新 pin，已在 mmw60_trx#67 pin 到 `563cff4` 并验收（见下）**：`data/ieee80211.yaml` 在 `a9af261` 之后变了（#43，见下）。值变了的有三条：`dmg.control_phy` 的 `stf_chips` 5120 → 6400；`dmg.phy_timing` 的 `data_preamble_s` 1.745e-06 → 1.891e-06、`control_preamble_s` 3.564e-06 → 4.291e-06；`edmg.short_ssw` 的各字段位宽（总长仍 48 位），并多了 `itxss_mu_*` 两列。
 - fmcw_radar、d2d_link vendor 的文件没动。
 - **`mmw60_trx` 要为 ρ = 2 的更正再 pin 一次，已在 mmw60_trx#70 pin 到 `25b2c5e` 并验收（见下）**：`data/ieee80211.yaml` 在 `563cff4` 之后变了，只是 `dmg.data_encoding`：note 改正、新增 `sc_rho2_codeword`、`sc_rho2_pn` 两个字段，原有字段的值不变（见下面"更正"一节）。
+
+### #65（fmcw_radar）：两条实测压缩曲线的 Rapp 膝部 p
+- 新增 `rx60.rx_moody2023_rapp_p`、`rx60.amp_spasaro2024_rapp_p`（derived）。形式是幅度 Rapp F(A) = A / (1 + (A/A_sat)^(2p))^(1/(2p))，与 `tgad_em.pa_model_shape`、fmcw_radar 的 `link/compression.py` 同一个 p；全部读图点对增益下降做最小二乘，1 dB 点钉在原文的 IP1dB。
+- 主值按 fmcw_radar 指定的口径（小信号增益取最小输入那一点）：Moody 2023 p = 1.544（残差 rms 0.143 / 最大 0.225 dB，11 点），Spasaro 2024 p = 0.904（0.032 / 0.048 dB，16 点）。另一组小信号增益一起拟合（jcas60 在 #59 用的口径）：1.618（0.085 / 0.199 dB，G0 25.621 dB）与 0.898（0.005 / 0.011 dB，G0 9.952 dB）。两组都由 `RECOMPUTE` 用纯 Python 复算（黄金分割搜 p），把 p 改 0.01 测试即红。
+- 读法（fmcw 问的三处）：Moody 的 Fig. 7(b) 纵轴是 "SSB Conversion Gain (dB)"、横轴 "Input RF power (dBm)"，整条接收机 RF 探针输入、基带输出；作者的报告 OSTI 2004750 第 18 页 "IP1dB limited by mixer GM-cell of -21.5dBm IP1dB"。压缩测量时的中频、是否单音：原文没有（Fig. 6 的增益扫频用 1 GHz 中频）。AM/PM：Moody 原文与报告都没有。BGT60TR13C 的 P1dB 在 Table 55 "RF FE Specifications … measured at die PAD interface"，条件栏空着；测试信号、增益档、中频在高通截止之上还是之下：原文没有。
+- 共享表 189 → 191 条（derived 16 → 18）；测试 207 个（205 通过，2 跳过）。
 
 ### 验收：#59（jcas60 重新 pin 到 `da54721`，再跟到 `98b1d1b`）
 - jcas60#12 压缩合并为 `348c536`：分支上 `fd35a2b` 写预期，`2879073` 只换 pin 到 `da54721`，`6020559` 用上（压缩提交与 `6020559` 内容相同）。jcas60#13 压缩合并为 `f7fece6`（父 `348c536`），只换 pin 到 `98b1d1b`（与分支 `89bc906` 内容相同）。

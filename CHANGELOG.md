@@ -7,7 +7,7 @@
 
 `reader.py` 没动。
 
-- **`fmcw_radar` 需重新 pin、`jcas60` 需重新 pin、`mmw60_trx` 需重新 pin（本库 #65、#66）**：三者都 vendor 的 `data/frontend60.yaml` 新增两条 derived（#65：`rx60.rx_moody2023_rapp_p`、`rx60.amp_spasaro2024_rapp_p`）与 13 条 spec（#66，见下；新前缀 `array60`）。原有条目一条没动，指纹不该动。fmcw_radar 要读前一条换掉它的占位 p；jcas60、mmw60_trx 现在不读。
+- **`fmcw_radar` 需重新 pin、`jcas60` 需重新 pin、`mmw60_trx` 需重新 pin（本库 #65、#66）**：三者都 vendor 的 `data/frontend60.yaml` 新增两条 derived（#65：`rx60.rx_moody2023_rapp_p`、`rx60.amp_spasaro2024_rapp_p`）与 16 条 spec（#66，见下；新前缀 `array60`）。原有条目一条没动，指纹不该动。fmcw_radar 要读前一条换掉它的占位 p；jcas60、mmw60_trx 现在不读。
 - **fmcw_radar 为 #46 重新 pin，已在 fmcw_radar#46 pin 到 `98b1d1b` 并验收（见下）；jcas60 也已在 jcas60#13 pin 到 `98b1d1b` 并验收（见下）；`mmw60_trx` 需重新 pin（fmcw_radar#46）**：三者都 vendor 的 `data/regulatory.yaml` 新增 `fcc15255.radar_occupied_bandwidth` 与 `fcc2.occupied_bandwidth`，`fcc15255.radar_61_61p5` 的 note 加了一句指向它们。原有条目的值都没动：fmcw_radar 按条登记的 44 个 `fcc15255.*` 引用不变，指纹不该动。jcas60、mmw60_trx 不读这几条。
 - **fmcw_radar 为 #59 重新 pin（补记），已一并 pin 到 `98b1d1b` 并验收（见下）**：下一行漏了它。fmcw_radar 也 vendor `data/frontend60.yaml`，#59 在里面新增 3 条 `rx60.*`，原有条目没动，它登记的引用不变、指纹不该动。2026-11-26 在 fmcw_radar#46 的答复里告诉了它，PIN `98b1d1b` 把 #54、#59、#46 的三个文件一并跟上。
 - **jcas60 为 #59 重新 pin，已在 jcas60#12 pin 到 `da54721`、jcas60#13 跟到 `98b1d1b` 并验收（见下）；`mmw60_trx` 需重新 pin（#59）**：两者都 vendor 的 `data/ieee80211.yaml` 与 `data/frontend60.yaml` 变了：新增 `edmg.golay_sequences_long` 与 3 条 `rx60.*`；`ieee80211bf.dmg_bistatic_ppdu` 的 `spacing` **改了值**（更正，见下）并加了字段；`dmg.phy_timing` 的 `brpifs_s` **改了值** 2.0e-05 → 4.4e-05（更正，见下）。jcas60 读 `dmg.phy_timing#brpifs_s`（C 行的空口时间与对照表），它的数会动；mmw60_trx 只读这条的 `sbifs_s` 与 `control_preamble_s`，也不读其余几条。
@@ -32,8 +32,13 @@
 - **补充（用户 2026-12-01 同意下载）**：Adela 的博士论文（TU/e 2019，开放获取，第 3、4 章即两篇 IEEE TAP 论文原文）建了 2 条：
   - `isolation.adela2019_onchip_tx_rx`：60 GHz 单芯片雷达片上天线（两个接收相距 λ/2）的**逐个接收单元实测收发耦合**，从 Fig. 3.22 读图（±0.5 dB）：TX→RX1 57.5–60 GHz 约 −21 到 −22 dB，TX→RX2 58–59 GHz −17.0 到 −17.6 dB，两单元差约 4 dB；原文 61–64 GHz 大于 30 dB、最差约 17 dB。只有幅度。
   - `isolation.adela2019_patch_coupling_vs_spacing`：两个并排贴片 60 GHz **仿真**互耦随间距，Fig. 4.3 读图（±0.5 dB）：λ/2 处 E 面 −18.0、H 面 −21.0 dB，2 λ0 处 −22.8 / −40.1 dB；原文写 0.3–3.2 λ0，图画到 4.2 λ0，按图记。
-  - par.nsf.gov 的 5 篇：3 篇（10274956、10274958、10295748）是带 IEEE Xplore 水印的出版版本，按本库对 Xplore PDF 的规矩没有用，待用户定；另 2 篇（10060050 期刊接受稿、10498849）没有水印，但不对题，未建条目。IET（Wiley）站点 403；PMC 返回人机验证页：都没有读到。
-- 新前缀 `array60`（`frontend60.yaml`）。共享表 191 → 202 条（spec 171 → 182）；测试 209 个（207 通过，2 跳过）。论文补充后 202 → 204 条（spec 184），测试 210 个（208 通过，2 跳过）。
+  - par.nsf.gov 的 5 篇：3 篇（10274956、10274958、10295748）是带 IEEE Xplore 水印的出版版本，按本库对 Xplore PDF 的规矩当时没有用（用户 2026-12-02 同意使用，见下）；另 2 篇（10060050 期刊接受稿、10498849）没有水印，但不对题，未建条目。IET（Wiley）站点 403；PMC 返回人机验证页：都没有读到。
+- **补充（用户 2026-12-02 同意使用 Xplore 版本）**：Li et al., IEEE AWPL 20(4), 2021 两篇建 3 条：
+  - `antenna60.li2021_pcb5x5_center_element`：5×5 PCB 贴片阵（间距 0.6 λ0）的**中心单元在阵列里**的实测视轴增益约 5.0 dBi（Fig. 11 读图，仿真方向性 5.45 dBi）；整阵 18.5 dBi，仿真扫描 ±40° / ±45°。
+  - `isolation.li2021_pcb5x5_coupling`：同一阵中心单元与周围 8 个单元的仿真 |S1n|（60 GHz，Fig. 5(b) 读图）：同列 −19.1 / −20.2 dB，同行 −35.5 / −37.8 dB，对角 −29.0 … −37.2 dB；原文没有标 E 面方向，没有相位。
+  - `antenna60.li2021_onchip9x9_scan`：9×9 片上阵（间距 0.55 λ0）整阵扫描的仿真峰值（Fig. 5 读图）：E 面 0 / 40 / 60° 为 24.0 / 21.2 / 16.1 dBi，H 面 23.7 / 22.4 / 17.9 dBi，60° 时比 cos θ 包络多掉 3–5 dB；实测只有视轴 23.3 dBi。
+  - 10295748（4×4 SiP 阵，只有仿真）没有取。
+- 新前缀 `array60`（`frontend60.yaml`）。共享表 191 → 202 条（spec 171 → 182）；测试 209 个（207 通过，2 跳过）。论文补充后 202 → 204 条（spec 184），测试 210 个（208 通过，2 跳过）；Li 2021 补充后 204 → 207 条（spec 187），测试 211 个（209 通过，2 跳过）。
 
 ### #65（fmcw_radar）：两条实测压缩曲线的 Rapp 膝部 p
 - 新增 `rx60.rx_moody2023_rapp_p`、`rx60.amp_spasaro2024_rapp_p`（derived）。形式是幅度 Rapp F(A) = A / (1 + (A/A_sat)^(2p))^(1/(2p))，与 `tgad_em.pa_model_shape`、fmcw_radar 的 `link/compression.py` 同一个 p；全部读图点对增益下降做最小二乘，1 dB 点钉在原文的 IP1dB。

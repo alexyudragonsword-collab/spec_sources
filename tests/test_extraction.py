@@ -92,7 +92,9 @@ NEW = {"isolation.tx_rx_tue2018_no_ebg_min_db",
        "array60.iwr6243_phase_shifter", "array60.bgt60cutr13aip_phase_shifter", "array60.chauhan2021_rx_channel",
        "array60.awr2243_mismatch", "array60.iwr6843aop_aoa_mismatch",
        # jcas60#66, the Adela 2019 TU/e thesis: per-element on-chip TX-RX coupling, patch coupling vs spacing
-       "isolation.adela2019_onchip_tx_rx", "isolation.adela2019_patch_coupling_vs_spacing"}
+       "isolation.adela2019_onchip_tx_rx", "isolation.adela2019_patch_coupling_vs_spacing",
+       # jcas60#66, Li et al. AWPL 2021 (user-approved Xplore versions): embedded element, neighbour coupling, scan
+       "antenna60.li2021_pcb5x5_center_element", "isolation.li2021_pcb5x5_coupling", "antenna60.li2021_onchip9x9_scan"}
 #: migrated entries since read in the original (milestone 2): survey -> spec. Their value and unit
 #: still equal the source table; tag, cite, note, quote and section are the verification's own.
 VERIFIED = {k: "0.3.0 (IEEE 802.11-09/0296r16)" for k in (
@@ -265,7 +267,7 @@ def test_every_shared_entry_is_accounted_for():
     mmw = {_now(k) for k, e in fixture_entries(MMW60).items() if e["source"] != "assumed" and k not in MMW60_STAYS}
     ucie = set(ss.legacy_keys("d2d_link").values())
     assert set(ss.all_entries()) == mmw | ucie | NEW
-    assert len(mmw) + len(ucie) + len(NEW) == 63 + 16 + 125 == 204
+    assert len(mmw) + len(ucie) + len(NEW) == 63 + 16 + 128 == 207
     assert set(CHANGED) <= set(ss.all_entries())
 
 

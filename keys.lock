@@ -235,3 +235,5 @@ array60.bgt60cutr13aip_phase_shifter  added=unreleased
 array60.chauhan2021_rx_channel  added=unreleased
 array60.awr2243_mismatch  added=unreleased
 array60.iwr6843aop_aoa_mismatch  added=unreleased
+isolation.adela2019_onchip_tx_rx  added=unreleased
+isolation.adela2019_patch_coupling_vs_spacing  added=unreleased

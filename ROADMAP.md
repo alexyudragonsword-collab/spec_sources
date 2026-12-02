@@ -20,7 +20,7 @@
 - 它在 #15 里选了只算氧气，信道不含水汽，记在它自己的 ROADMAP。以后要算总气体衰减，本库再补 P.676 Table 2 与水汽那一支，并先定 1013.25 hPa 按总压还是干空气压读。
 
 ### jcas60 —— pin 在 `98b1d1b`，jcas60#13 已验收，#54、#57、#59 已由它关闭
-- **#66（2026-12-01 开）**：公开材料能答的已建 11 条（见 CHANGELOG），其余写明"没有查到"。**待用户定**：Adela 博士论文（TU/e 2019，pure.tue.nl，开放获取，可能有逐单元收发耦合）——环境已放行该主机，但会话的权限检查拒了下载；par.nsf.gov（UC Irvine 的 60 GHz 嵌入单元论文、Pi-Radio 全数字阵列）、ietresearch.onlinelibrary.wiley.com（Aziz 2019，λ/2 相邻列 |S12|）、pmc.ncbi.nlm.nih.gov（PMC7244720）同样已放行、未试。TI / Infineon 方向图在 45° / 60° 的读图值没有建条目。jcas60 重新 pin 后由它关 #66。
+- **#66（2026-12-01 开）**：公开材料能答的已建 13 条（见 CHANGELOG；Adela 博士论文给了逐单元的实测收发耦合与互耦随间距，都只有幅度），其余写明"没有查到"。**待用户定**：par.nsf.gov 的 3 篇（10274956 MEMS 悬空片上 9×9 阵、10274958 5×5 PCB 阵（中心单元方向图 + 逐单元互耦）、10295748 4×4 SiP 阵）是带 IEEE Xplore 水印的出版版本，没有用；10274958 在发现水印前读了摘要与一节正文，未取数。IET（Aziz 2019）站点 403、PMC7244720 人机验证，读不到。jcas60 重新 pin 后由它关 #66。
 - 它自己记了：压缩曲线全点拟合的 p（0.898 / 1.618）比它表里沿用 fmcw_radar 的占位 p = 2 缓，换不换要与 fmcw_radar 一起定，留给用户（fmcw_radar 在 #65 定了换成 Moody 的 p = 1.544；jcas60 的口径 1.618 也在同一条目的 `p_free_gain` 里）；L-STF 那一条（+4.95 dB）定为做不了。它提了一句备忘（不是请求）：`dmg.sc_ppdu_chips#data_chips` 的文字公式 "N_BLKS*512 + 64" 与 `dmg.phy_params` 的 `sc_block_chips` / `sc_gi_chips` 一致，它断言这句写法不变——本库改这句文字时它会红。
 - 802.11bf 里公开材料没有的：单站是否要求全双工 / 独立接收链；非 EDMG 的 DMG 感知只限 2.16 GHz 的明文；信道聚合时的感知；'Number of Instances per Burst' 改名后的字段名；间隔字段的取值范围（本库只按字节数推了上限）；采纳文本里指明估信道用哪一段的句子；TRN 的 π/2 旋转从哪个 n 起算。
 
@@ -42,6 +42,7 @@
 
 ## 其余待办
 
+- **`isolation.tx_rx_tue2018` 的转述可以对原文核了**：它的 note 里"天线级不加 EBG 实测 21–28 dB、加 EBG 30–48 dB；整机不加 EBG 21–27 dB 仿真"是 fmcw_radar 读论文后的转述（mmw60_trx#14）。Adela 博士论文第 4 章就是这篇论文原文（Fig. 4.21 天线级、Fig. 4.22 整机），本地有 PDF。下次 `frontend60.yaml` 因别的事改动时，按图核这几个数、改 note（值 40 / 15 / 20 不变）。
 - **`test_consumers` 的"需重新 pin"守卫太松**：它只查 CHANGELOG 里每个 pin 过时的库有没有**一行**"`<库>` 需重新 pin"，不查那一行是否点到了变了的文件。#59 改了 `frontend60.yaml`，fmcw_radar 也 vendor 它，但 #59 那一行没写 fmcw；因为 fmcw 已有 #54 的一行，测试照样通过（复现：去掉 CHANGELOG 里 fmcw 的"#59，补记"一行，200 个测试仍是 198 通过）。可改成：对每个库、它 pin 之后变了的每个 vendor 文件（`git diff --name-only <pin> HEAD`），要求某一行"需重新 pin"同时写到这个库名和这个文件名。CI 要有完整历史才能 diff。
 - **`dmg.golay_sequences_32`（DMG 的 Ga32 / Gb32，控制 PHY 扩频用）未核实**：取自 0433r2，同一文件的 128 / 64 长已被证实是旧版（#57）。公开材料里没有定稿；找到公开出处（或用户对照标准核对）后改回 spec，并决定是否并回 `dmg.golay_sequences`。谁读它：mmw60_trx 与 jcas60 整份 vendor `ieee80211.yaml`、按键读，它们是否用到 32 长的两条本库不知道，#57 的回复里请 jcas60 说明。
 - **#48 的其余 0433r2 取值要不要再核**：0433r2 已三处被证实是旧版（STF 1920 码片、AGC 4 个 Ga64、Golay 128 / 64）。本库仍取自它的有 `dmg.cef_golay_layout`（拼法有 17/0007r1 的 CE 子字段印证）、`dmg.ofdm_preamble_hfilt`（73 个抽头，无第二份公开出处）。下次请用户对照标准时把 hFilt 的系数逐个列出来核。

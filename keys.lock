@@ -237,3 +237,6 @@ array60.awr2243_mismatch  added=unreleased
 array60.iwr6843aop_aoa_mismatch  added=unreleased
 isolation.adela2019_onchip_tx_rx  added=unreleased
 isolation.adela2019_patch_coupling_vs_spacing  added=unreleased
+antenna60.li2021_pcb5x5_center_element  added=unreleased
+isolation.li2021_pcb5x5_coupling  added=unreleased
+antenna60.li2021_onchip9x9_scan  added=unreleased

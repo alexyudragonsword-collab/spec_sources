@@ -21,7 +21,7 @@ DATA_FILES = [f.name for f in ss.data_files()]
 # ------------------------------------------------------------------- rule 1: every entry tagged, and what a tag needs
 def test_rule1_every_entry_is_tagged_cited_and_complete():
     table = ss.all_entries()
-    assert len(table) == 204
+    assert len(table) == 207
     for key, e in table.items():
         assert e.source in ss.SOURCES and e.cite, key
         if e.source == "spec":
@@ -343,7 +343,7 @@ def test_rule5_holds_over_the_whole_data_directory():
     for tag in ss.SOURCES:
         out = subprocess.run(["grep", "-h", "-c", f"source: {tag}", *files], capture_output=True, text=True)
         assert sum(int(n) for n in out.stdout.split()) == len(ss.by_source(tag)), tag
-    assert {t: len(ss.by_source(t)) for t in ss.SOURCES} == {"spec": 184, "survey": 2, "assumed": 0, "derived": 18}
+    assert {t: len(ss.by_source(t)) for t in ss.SOURCES} == {"spec": 187, "survey": 2, "assumed": 0, "derived": 18}
 
 
 def test_rule5_no_tag_spelling_outside_tag_lines_anywhere_in_the_package():
@@ -846,3 +846,18 @@ def test_the_adela_readings_agree_with_the_thesis_text():
     assert (h[0.5] - h[2.0]) > 3 * (e[0.5] - e[2.0])
     assert "the H-plane coupling" in pc.quote and "E-plane changes less significantly" in pc.quote
     assert "about 17 dB" in ss.survey("isolation.adela2019_onchip_tx_rx").quote
+
+
+def test_the_li2021_readings_agree_with_the_letters_text():
+    """jcas60#66: the read-off broadside peak of the 9x9 scan plot matches the letter's 23.9 dBi, the scan peaks
+    fall monotonically from 10 deg on, and the 5x5 embedded element sits near 5 dBi, under its 5.45 dBi directivity."""
+    sc = ss.value("antenna60.li2021_onchip9x9_scan")
+    assert sc["e_peak_dbi"][0] == pytest.approx(sc["broadside_peak_dbi_sim"], abs=0.3)
+    assert sc["h_peak_dbi"][0] == pytest.approx(sc["broadside_peak_dbi_sim"], abs=0.3)
+    for col in ("e_peak_dbi", "h_peak_dbi"):
+        assert all(a >= b for a, b in zip(sc[col][1:], sc[col][2:], strict=False))
+    assert sc["e_peak_dbi"][0] - sc["e_peak_dbi"][-1] > 3.0          # worse than the cos(60 deg) envelope
+    el = ss.value("antenna60.li2021_pcb5x5_center_element")
+    assert el["element_realized_gain_dbi_meas"] < el["element_directivity_dbi_sim"] < 6.0
+    cp = ss.value("isolation.li2021_pcb5x5_coupling")
+    assert max(cp["s1n_db"]) == cp["s1n_db"][0] and len(cp["s1n_db"]) == len(cp["neighbor"]) == 8

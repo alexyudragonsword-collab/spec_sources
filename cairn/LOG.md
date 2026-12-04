@@ -3,6 +3,13 @@
 本文件按倒序记录实质性进展 —— 最新条目在本行正下方。每条保持简短（摘要 + 指针），
 结论沉淀进 `cairn/<topic>.md`。
 
+## 2026-12-04 · 验收 jcas60 的 #66：pin `7340e8e`，单元增益 10 → 3.5 dBi（feat/accept-jcas60-66）
+
+- jcas60#18（`9c325bf`）只换 pin，#19（`7761d19`）用上；它关了 #66。vendor 6 个文件去头后等于 `7340e8e`；`vendor_check` 21 verbatim（7 个过时 pin 是这里旧克隆的 fmcw / mmw60 文件）。
+- 指纹（BLAS 单线程，各用自己的工具）：FP66LOG
+- 它的用法：单元 typ 3.5 dBi（32 个单元才到 40 dBm，接收每路 SNR −13 dB，CRLB 0.077° → 0.344°）；9×9 扫描核 cos；隔离 25 / 25 / 35 dB 作对照；失配 0.5 dB / 3° 与 0.4 dB / 6° 当 rms，测角偏差 0.157 / 0.314°。没用上的：Adela 两条与互耦（没有相位）、移相器（它是数字合成）。
+- jcas60 GitHub API 在本会话不可用（403），只用 git 读它的 main。
+
 ## 2026-12-04 · 验收 fmcw_radar 的 #65：pin `7340e8e`，膝部改读 `p_free_gain` = 1.618（feat/accept-fmcw65）
 
 - fmcw_radar#48 合并：`6ebbb90` 只换 pin（父 `074e150`），`317beae` 接入。与 PR 分支先核过的两个提交文件树相同；vendor 7 个文件去头后等于 `7340e8e`。

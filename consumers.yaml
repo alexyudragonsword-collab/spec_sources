@@ -551,6 +551,8 @@ consumers:
 #              → #59 的接收机压缩曲线、长 Golay 对、BRP 帧与 BRPIFS 更正（da54721，jcas60#12 压缩合并为 348c536，2026-11-26），
 #              文件不变；只换 pin 是分支上的单独提交 2879073（父 fd35a2b），它验收后关了 #59。
 #              → 跟到 98b1d1b（jcas60#13 压缩合并为 f7fece6，父 348c536，2026-11-26），只多了 #46 的两条 regulatory 条目，它不读。
+#              → #66 的阵列单元、耦合与失配（7340e8e，2026-12-04），文件不变。只换 pin 是 jcas60#18（压缩为 9c325bf，父 fd930ef），
+#              用上是 jcas60#19（7761d19）；它验收后关了 #66。读的 #66 条目写在它的 assumed 表里（按键读，不按条登记）。
 #   d2d_link   里程碑 2 第 3 批（bbc0ccb，d2d_link#2，2026-11-14）；它的垫片把 ucie.raw_ber_by_rate 用 ref 展开成分档的 BER 目标
 #              （只查找，不抄数，所以不按条登记）。
 vendored:
@@ -570,9 +572,9 @@ vendored:
             data/windows.yaml, data/regulatory.yaml]
 
   - repo: jcas60
-    at: f7fece6322a2a33aaf26055d2fa3d4ded6b2ccf7
-    pin: 98b1d1b33d091ccd3133775610ced59e8bf72c16
-    issue: "jcas60#13"
+    at: 7761d19ca82e9765132f38a4db7a01f2a51f3b5e
+    pin: 7340e8eab1b32c35023e19c82a7e49b6e3aa05ff
+    issue: "jcas60#18"
     files: [reader.py, data/ieee80211.yaml, data/regulatory.yaml, data/frontend60.yaml, data/radar_targets.yaml,
             data/atmosphere.yaml]
 

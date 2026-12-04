@@ -7,7 +7,7 @@
 
 `reader.py` 没动。
 
-- **fmcw_radar 为 #65、#66 重新 pin，已在 fmcw_radar#48 pin 到 `7340e8e` 并验收（见下）；`jcas60` 需重新 pin、`mmw60_trx` 需重新 pin（本库 #65、#66）**：三者都 vendor 的 `data/frontend60.yaml` 新增两条 derived（#65：`rx60.rx_moody2023_rapp_p`、`rx60.amp_spasaro2024_rapp_p`）与 16 条 spec（#66，见下；新前缀 `array60`）。原有条目一条没动，指纹不该动。fmcw_radar 要读前一条换掉它的占位 p；jcas60、mmw60_trx 现在不读。
+- **fmcw_radar 为 #65、#66 重新 pin，已在 fmcw_radar#48 pin 到 `7340e8e` 并验收（见下）；jcas60 也已在 jcas60#18 pin 到 `7340e8e` 并验收（见下）；`mmw60_trx` 需重新 pin（本库 #65、#66）**：三者都 vendor 的 `data/frontend60.yaml` 新增两条 derived（#65：`rx60.rx_moody2023_rapp_p`、`rx60.amp_spasaro2024_rapp_p`）与 16 条 spec（#66，见下；新前缀 `array60`）。原有条目一条没动，指纹不该动。fmcw_radar 要读前一条换掉它的占位 p；jcas60、mmw60_trx 现在不读。
 - **fmcw_radar 为 #46 重新 pin，已在 fmcw_radar#46 pin 到 `98b1d1b` 并验收（见下）；jcas60 也已在 jcas60#13 pin 到 `98b1d1b` 并验收（见下）；`mmw60_trx` 需重新 pin（fmcw_radar#46）**：三者都 vendor 的 `data/regulatory.yaml` 新增 `fcc15255.radar_occupied_bandwidth` 与 `fcc2.occupied_bandwidth`，`fcc15255.radar_61_61p5` 的 note 加了一句指向它们。原有条目的值都没动：fmcw_radar 按条登记的 44 个 `fcc15255.*` 引用不变，指纹不该动。jcas60、mmw60_trx 不读这几条。
 - **fmcw_radar 为 #59 重新 pin（补记），已一并 pin 到 `98b1d1b` 并验收（见下）**：下一行漏了它。fmcw_radar 也 vendor `data/frontend60.yaml`，#59 在里面新增 3 条 `rx60.*`，原有条目没动，它登记的引用不变、指纹不该动。2026-11-26 在 fmcw_radar#46 的答复里告诉了它，PIN `98b1d1b` 把 #54、#59、#46 的三个文件一并跟上。
 - **jcas60 为 #59 重新 pin，已在 jcas60#12 pin 到 `da54721`、jcas60#13 跟到 `98b1d1b` 并验收（见下）；`mmw60_trx` 需重新 pin（#59）**：两者都 vendor 的 `data/ieee80211.yaml` 与 `data/frontend60.yaml` 变了：新增 `edmg.golay_sequences_long` 与 3 条 `rx60.*`；`ieee80211bf.dmg_bistatic_ppdu` 的 `spacing` **改了值**（更正，见下）并加了字段；`dmg.phy_timing` 的 `brpifs_s` **改了值** 2.0e-05 → 4.4e-05（更正，见下）。jcas60 读 `dmg.phy_timing#brpifs_s`（C 行的空口时间与对照表），它的数会动；mmw60_trx 只读这条的 `sbifs_s` 与 `control_preamble_s`，也不读其余几条。
@@ -21,6 +21,12 @@
 - **`mmw60_trx` 要为 #43 重新 pin，已在 mmw60_trx#67 pin 到 `563cff4` 并验收（见下）**：`data/ieee80211.yaml` 在 `a9af261` 之后变了（#43，见下）。值变了的有三条：`dmg.control_phy` 的 `stf_chips` 5120 → 6400；`dmg.phy_timing` 的 `data_preamble_s` 1.745e-06 → 1.891e-06、`control_preamble_s` 3.564e-06 → 4.291e-06；`edmg.short_ssw` 的各字段位宽（总长仍 48 位），并多了 `itxss_mu_*` 两列。
 - fmcw_radar、d2d_link vendor 的文件没动。
 - **`mmw60_trx` 要为 ρ = 2 的更正再 pin 一次，已在 mmw60_trx#70 pin 到 `25b2c5e` 并验收（见下）**：`data/ieee80211.yaml` 在 `563cff4` 之后变了，只是 `dmg.data_encoding`：note 改正、新增 `sc_rho2_codeword`、`sc_rho2_pn` 两个字段，原有字段的值不变（见下面"更正"一节）。
+
+### 验收：#66（jcas60 重新 pin 到 `7340e8e`，用上阵列单元、耦合与失配）
+- jcas60#18 压缩为 `9c325bf`（父 `fd930ef`）只换 pin；jcas60#19（`7761d19`）用上。6 个 vendor 文件去掉出处头后与 `7340e8e` 逐字节相同，用上那一步没有再动 vendor 目录。`vendor_check --strict`：21 个文件全 verbatim；另报的 7 个过时 pin 都是 fmcw_radar / mmw60_trx 的文件，来自这里的旧本地克隆。
+- 指纹（三处各用自己的 `tools/fingerprint.py`，工具逐字节相同；BLAS 单线程）：`fd930ef` → `9c325bf`（只换 pin）2954 个值逐位相同；`9c325bf` → `7761d19`（用上）值从 2954 增到 3272，725 个不同：示例 02 的 `arrays` 403 个、示例 03 的 `rxarray` 321 个，另 1 个是对照表的文本哈希（它自己的 assumed 表多列了两条，表里的数没动）。
+- 它的用法（都写在它的 assumed 表里，按键读）：单元增益基线取 `antenna60.bgt60tr13c_aip` 的 typ 3.5 dBi（min / max 与 `antenna60.li2021_pcb5x5_center_element` 的 5.0 dBi 作灵敏度行），32 个单元才到通信限值（原 10 dBi 时 8 个）；`antenna60.li2021_onchip9x9_scan` 核它的 cos 单元方向图（60° 处 6.02 dB 落在 E 7.9 / H 5.8 之间）；三个 `tx_rx_isolation_db_typ` 作对照行；`array60.awr2243_mismatch` 与 `array60.chauhan2021_rx_channel` 当 rms 失配（它的 note 写明前者是 77 GHz 的变化量、后者是单通道误差且相位是最大值）。Adela 的两条与互耦没有用上（没有相位）。
+- `consumers.yaml`：jcas60 at `7761d19`、pin `7340e8e`、issue jcas60#18。它验收后关了 #66。
 
 ### 验收：#65（fmcw_radar 重新 pin 到 `7340e8e`，接收机压缩膝部换成有出处的数）
 - fmcw_radar#48 合并：重新 pin 是它 main 上的单独提交 `6ebbb90`（父 `074e150`），接入是 `317beae`（0.2.36）；两者与 PR 分支上本库先核过的 `356717e`、`59252b7` 文件树相同。7 个 vendor 文件去掉出处头后与 `7340e8e` 逐字节相同；`vendor_check --strict` 本库 7 个文件全 verbatim（26 个 polar_tx 文件因这里没有克隆而跳过）。

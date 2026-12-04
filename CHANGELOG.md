@@ -24,7 +24,7 @@
 
 ### 验收：#66（jcas60 重新 pin 到 `7340e8e`，用上阵列单元、耦合与失配）
 - jcas60#18 压缩为 `9c325bf`（父 `fd930ef`）只换 pin；jcas60#19（`7761d19`）用上。6 个 vendor 文件去掉出处头后与 `7340e8e` 逐字节相同，用上那一步没有再动 vendor 目录。`vendor_check --strict`：21 个文件全 verbatim；另报的 7 个过时 pin 都是 fmcw_radar / mmw60_trx 的文件，来自这里的旧本地克隆。
-- 指纹（三处各用自己的 `tools/fingerprint.py`，工具逐字节相同；BLAS 单线程）：FP66
+- 指纹（三处各用自己的 `tools/fingerprint.py`，工具逐字节相同；BLAS 单线程）：`fd930ef` → `9c325bf`（只换 pin）2954 个值逐位相同；`9c325bf` → `7761d19`（用上）值从 2954 增到 3272，725 个不同：示例 02 的 `arrays` 403 个、示例 03 的 `rxarray` 321 个，另 1 个是对照表的文本哈希（它自己的 assumed 表多列了两条，表里的数没动）。
 - 它的用法（都写在它的 assumed 表里，按键读）：单元增益基线取 `antenna60.bgt60tr13c_aip` 的 typ 3.5 dBi（min / max 与 `antenna60.li2021_pcb5x5_center_element` 的 5.0 dBi 作灵敏度行），32 个单元才到通信限值（原 10 dBi 时 8 个）；`antenna60.li2021_onchip9x9_scan` 核它的 cos 单元方向图（60° 处 6.02 dB 落在 E 7.9 / H 5.8 之间）；三个 `tx_rx_isolation_db_typ` 作对照行；`array60.awr2243_mismatch` 与 `array60.chauhan2021_rx_channel` 当 rms 失配（它的 note 写明前者是 77 GHz 的变化量、后者是单通道误差且相位是最大值）。Adela 的两条与互耦没有用上（没有相位）。
 - `consumers.yaml`：jcas60 at `7761d19`、pin `7340e8e`、issue jcas60#18。它验收后关了 #66。
 

@@ -22,6 +22,15 @@
 - fmcw_radar、d2d_link vendor 的文件没动。
 - **`mmw60_trx` 要为 ρ = 2 的更正再 pin 一次，已在 mmw60_trx#70 pin 到 `25b2c5e` 并验收（见下）**：`data/ieee80211.yaml` 在 `563cff4` 之后变了，只是 `dmg.data_encoding`：note 改正、新增 `sc_rho2_codeword`、`sc_rho2_pn` 两个字段，原有字段的值不变（见下面"更正"一节）。
 
+### 登记：#73（fmcw_radar 的 60 GHz 收发天线增益改读单元值，pin 不变）
+- fmcw_radar#49（rebase 合并）把 `60g_sensing.tx_gain_dbi` / `rx_gain_dbi` 从占位 10 dBi 换成 `antenna60.bgt60atr24aip_aip` 的单个收 / 发天线 typ 3.5 dBi（λ/2 阵里一个单元；与 jcas60 取的 `bgt60tr13c_aip` typ 同值，它取这一条是因为它的引用只能按"键 + 字段"取标量）。
+- 复核：引用落在 `e4068bf`，at 取 `802495c`（只多记了 issue 号，来源表逐字节相同，sha256 与它报的一致）；它的 pin 仍是 `7340e8e`，vendor 目录自 `317beae` 起没动，本库 `src/` 自 `7340e8e` 起没动，所以不涉及重新 pin、没有录指纹。64 条引用的值都等于 `ref()`。
+- 新登记 2 个引用（fmcw_radar 共 64 个）：
+  - `antenna60.bgt60atr24aip_aip#gain_tx_dbi_typ` = 3.5
+  - `antenna60.bgt60atr24aip_aip#gain_rx_dbi_typ` = 3.5
+- `consumers.yaml`：fmcw_radar at `802495c`、pin `7340e8e`、issue fmcw_radar#49。fixture 换成 `fmcw_radar.sources.802495c.yaml`（删去 `317beae` 那份）。
+- 它指出 `antenna60.bgt60tr13c_aip` 的半功率宽度（RX E 65° / H 35°）按 41253 / (θE·θH) 估方向性约 12.6 dBi（TX 12.0），远高于同表单天线 3.5 dBi 与 λ/2 格子口径上限 4.97 dBi；原文没有解释。值不改，note 待下次 `frontend60.yaml` 改动时补一句（ROADMAP）。
+
 ### 验收：#66（jcas60 重新 pin 到 `7340e8e`，用上阵列单元、耦合与失配）
 - jcas60#18 压缩为 `9c325bf`（父 `fd930ef`）只换 pin；jcas60#19（`7761d19`）用上。6 个 vendor 文件去掉出处头后与 `7340e8e` 逐字节相同，用上那一步没有再动 vendor 目录。`vendor_check --strict`：21 个文件全 verbatim；另报的 7 个过时 pin 都是 fmcw_radar / mmw60_trx 的文件，来自这里的旧本地克隆。
 - 指纹（三处各用自己的 `tools/fingerprint.py`，工具逐字节相同；BLAS 单线程）：`fd930ef` → `9c325bf`（只换 pin）2954 个值逐位相同；`9c325bf` → `7761d19`（用上）值从 2954 增到 3272，725 个不同：示例 02 的 `arrays` 403 个、示例 03 的 `rxarray` 321 个，另 1 个是对照表的文本哈希（它自己的 assumed 表多列了两条，表里的数没动）。

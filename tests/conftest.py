@@ -25,7 +25,7 @@ FIXTURE_FILES = {
     # not a source table: fmcw_radar's table at its last acceptance, fmcw_radar#27 for spec_sources#50 (its references,
     # test_consumers.py; the snapshots it replaces -- ffc703e for #15, 0d32179 for #17, 4495310 for #19 -- are in git
     # history)
-    "fmcw_radar.sources.317beae.yaml": ("fmcw_radar", "317beae11544c7860039ea5247f69e0af27dda7c",
+    "fmcw_radar.sources.802495c.yaml": ("fmcw_radar", "802495cb71ed86aef6d32a44111ff2b44fcdf59f",
                                         "src/fmcw_radar/data/sources.yaml"),
 }
 #: 0.2.0 renamed mmw60_trx's 17 keys whose prefix was a tag (survey. / derived.), not a domain;

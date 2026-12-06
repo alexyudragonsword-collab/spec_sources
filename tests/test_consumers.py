@@ -14,13 +14,14 @@ from conftest import PACKAGE, REPO, fixture_entries, fixture_header
 import spec_sources as ss
 
 FMCW = "fmcw_radar.sources.yaml"
-FMCW_LAST = "fmcw_radar.sources.317beae.yaml"   # its table at its last acceptance (fmcw_radar#48, spec_sources#65)
+FMCW_LAST = "fmcw_radar.sources.802495c.yaml"   # its table at its last acceptance (fmcw_radar#49, spec_sources#73)
 ACCEPTED = {"2e5cbb61cef62819804fad89a197b0412b2eb84d", "ffc703ed2208ac5c5b59ac1666537520619125c5",  # milestone 1, #15
             "0d32179a94d3f098091ad386242c4a0ba53329ec",                                            # #17
             "44953106404592e6644df0334b428491219c6a9b",                                            # #19
             "5ffbafdeaab515670633915f99f2c93af760bd5c",                                            # #50
             "074e150079d41e379a431ff41719649575b21458",                                            # fmcw_radar#46
-            "317beae11544c7860039ea5247f69e0af27dda7c"}                                            # spec_sources#65
+            "317beae11544c7860039ea5247f69e0af27dda7c",                                            # spec_sources#65
+            "802495cb71ed86aef6d32a44111ff2b44fcdf59f"}                                            # spec_sources#73
 M1 = "2e5cbb61cef62819804fad89a197b0412b2eb84d"   # fmcw_radar when milestone 1 registered its five references
 REQUIRED = {"repo", "at", "local", "key", "value", "was"}
 OPTIONAL = {"field", "select"}
@@ -44,7 +45,7 @@ def _ref(r: dict) -> str:
 
 def test_registrations_are_well_formed():
     regs = _registrations()
-    assert len(regs) == 14 + 48
+    assert len(regs) == 14 + 50
     for r in regs:
         assert REQUIRED <= set(r) <= REQUIRED | OPTIONAL, r
         assert re.fullmatch(r"[0-9a-f]{40}", r["at"]), r
@@ -86,18 +87,18 @@ def test_fmcw_references_are_all_registered_and_agree_with_its_table():
 
 
 def test_fmcw_references_at_its_last_acceptance_are_all_registered():
-    """spec_sources#65 (accepted at 317beae, fmcw_radar#48): every
+    """spec_sources#73 (accepted at 802495c, fmcw_radar#49): every
     ``upstream:`` in its table -- the five front-end figures, the three of #15
     (oxygen at 60 and 77.5 GHz, the pedestrian RCS), the 60 GHz TDC resolution
     of #17, the car RCS and four window widths of #19, the 44 numbers of
     47 CFR 15.255 its compliance check reads (#50), the three of #46 (0.5 %
     of 2.1049, two sentences of FCC 23-35 para. 62 compared as text), and the
-    receiver's Rapp knee of #65 -- is a registration here, spelled as the
-    reference, with the same value."""
+    receiver's Rapp knee of #65, and the 60 GHz element gains of #73 -- is a
+    registration here, spelled as the reference, with the same value."""
     src = fixture_entries(FMCW_LAST)
     upstream = {k: e for k, e in src.items() if e.get("upstream")}
     regs = {r["local"]: r for r in _registrations() if r["repo"] == "fmcw_radar"}
-    assert set(regs) == set(upstream) and len(regs) == 14 + 48
+    assert set(regs) == set(upstream) and len(regs) == 14 + 50
     assert sum(r["key"].startswith("fcc15255.") for r in regs.values()) == 46
     assert fixture_header(FMCW_LAST)["sha"] in ACCEPTED
     for local, r in regs.items():

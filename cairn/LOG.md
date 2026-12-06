@@ -3,6 +3,13 @@
 本文件按倒序记录实质性进展 —— 最新条目在本行正下方。每条保持简短（摘要 + 指针），
 结论沉淀进 `cairn/<topic>.md`。
 
+## 2026-12-05 · 登记 fmcw_radar 的两条天线增益引用（#73，pin 不变）（feat/register-fmcw73）
+
+- fmcw_radar#49 把 60 GHz 档收发天线从占位 10 dBi 换成 `antenna60.bgt60atr24aip_aip` 的 typ 3.5 dBi；它的默认配置 EIRP 不变、接收侧少 6.5 dB，原 10 dBi 另存成子阵配置。
+- 复核：`802495c` 的 `sources.yaml` sha256 与它报的一致，与引用落地的 `e4068bf` 相同；vendor 目录自 `317beae` 起没动，本库 `src/` 自 `7340e8e` 起没动，不涉及重新 pin，没有录指纹。64 条引用值都等于 `ref()`。
+- 登记 14 + 48 → 14 + 50；fixture 换成 `802495c`。
+- 它指出 `bgt60tr13c_aip` 的半功率宽度推出方向性约 12.6 dBi，与 3.5 dBi、λ/2 上限 4.97 dBi 不自洽（本库复算一致）；note 待下次改 `frontend60.yaml` 时补（ROADMAP）。
+
 ## 2026-12-04 · 验收 jcas60 的 #66：pin `7340e8e`，单元增益 10 → 3.5 dBi（feat/accept-jcas60-66）
 
 - jcas60#18（`9c325bf`）只换 pin，#19（`7761d19`）用上；它关了 #66。vendor 6 个文件去头后等于 `7340e8e`；`vendor_check` 21 verbatim（7 个过时 pin 是这里旧克隆的 fmcw / mmw60 文件）。

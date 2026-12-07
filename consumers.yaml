@@ -536,6 +536,51 @@ consumers:
     value: 3.5
     was: ""
 
+  - repo: fmcw_radar
+    at: e5e3549bbaa327aaf1deb4266b48a0524212f882
+    local: 60g_sensing.nf_figure_g30_db
+    key: rx60.radar_iwr6843_fig7_2
+    field: nf_db
+    select: "gain_db=30"
+    value: 15.6
+    was: ""
+
+  - repo: fmcw_radar
+    at: e5e3549bbaa327aaf1deb4266b48a0524212f882
+    local: 60g_sensing.nf_figure_g36_db
+    key: rx60.radar_iwr6843_fig7_2
+    field: nf_db
+    select: "gain_db=36"
+    value: 12.2
+    was: ""
+
+  - repo: fmcw_radar
+    at: e5e3549bbaa327aaf1deb4266b48a0524212f882
+    local: 60g_sensing.nf_figure_g40_db
+    key: rx60.radar_iwr6843_fig7_2
+    field: nf_db
+    select: "gain_db=40"
+    value: 11.0
+    was: ""
+
+  - repo: fmcw_radar
+    at: e5e3549bbaa327aaf1deb4266b48a0524212f882
+    local: 60g_sensing.nf_figure_g44_db
+    key: rx60.radar_iwr6843_fig7_2
+    field: nf_db
+    select: "gain_db=44"
+    value: 10.5
+    was: ""
+
+  - repo: fmcw_radar
+    at: e5e3549bbaa327aaf1deb4266b48a0524212f882
+    local: 60g_sensing.nf_figure_g48_db
+    key: rx60.radar_iwr6843_fig7_2
+    field: nf_db
+    select: "gain_db=48"
+    value: 10.3
+    was: ""
+
 # 三个库按 spec_sources@d7b4d1e 迁移、本库验收于 2026-11-13（各自 issue 里有回报与复核数字）。之后同日验收的重新 pin：
 #   mmw60_trx  0.2.0（e573d4d，mmw60_trx#23）→ 0.3.0（9a443ba，mmw60_trx#25）→ 0.4.0（8e5f2e2，mmw60_trx#27，2026-11-14）
 #              → Liu 刊出版与 tg3c（7aae876，2026-11-15），文件加了 ieee802153c.yaml。这次是它在本库开的 spec_sources#26，
@@ -561,6 +606,8 @@ consumers:
 #              它 main 上的单独提交 6ebbb90（父 074e150），接入是 317beae；新登记 1 个引用（原来是占位、没有引用）。
 #              → 60 GHz 档收发天线增益改读 #66 的单元值（pin 不变，fmcw_radar#49，2026-12-05）。登记请求在本库
 #              spec_sources#73；两个新引用落在 e4068bf，at 取它记了 issue 号的 802495c（来源表相同）。
+#              → 噪声系数可按接收增益读图（pin 不变，fmcw_radar#51，2026-12-07）。登记请求在本库 spec_sources#75；
+#              五个新引用落在 3620703，at 取它合并后的 e5e3549（来源表相同）。
 #   jcas60     里程碑 0（f9ce3f2，jcas60#1，2026-11-24），请求在本库 spec_sources#54；整份 vendor、按键读，不按条登记；
 #              它的 vendor/spec_sources/__init__.py 是它自己的（与 fmcw_radar 一样），不在登记里。
 #              → #54 的 802.11bf 条目与 60.48 GHz 点（0d17de6，jcas60#3，2026-11-25），文件不变；它验收后关了 #54。
@@ -583,9 +630,9 @@ vendored:
             data/ieee802153c.yaml, data/liu2025.yaml, data/pa60.yaml, data/regulatory.yaml]
 
   - repo: fmcw_radar
-    at: 802495cb71ed86aef6d32a44111ff2b44fcdf59f
+    at: e5e3549bbaa327aaf1deb4266b48a0524212f882
     pin: 7340e8eab1b32c35023e19c82a7e49b6e3aa05ff
-    issue: "fmcw_radar#49"
+    issue: "fmcw_radar#51"
     files: [reader.py, data/frontend60.yaml, data/atmosphere.yaml, data/radar_targets.yaml, data/adpll60.yaml,
             data/windows.yaml, data/regulatory.yaml]
 

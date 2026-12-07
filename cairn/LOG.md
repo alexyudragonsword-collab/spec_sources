@@ -3,6 +3,12 @@
 本文件按倒序记录实质性进展 —— 最新条目在本行正下方。每条保持简短（摘要 + 指针），
 结论沉淀进 `cairn/<topic>.md`。
 
+## 2026-12-07 · 登记 fmcw_radar 的五条读图 NF 引用（#75，pin 不变）（feat/register-fmcw75）
+
+- fmcw_radar#51（0.2.38）加了 `frontend.nf_from: figure`：NF 取 IWR6843 图 7-2 上配置那一档（30 / 36 / 40 / 44 / 48 dB 增益 → 15.6 / 12.2 / 11.0 / 10.5 / 10.3 dB），别的增益拒绝；默认仍读表值 12 dB。jcas60 的 36 dB 子阵配置用 12.2 dB。
+- 复核：`e5e3549` 的 `sources.yaml` sha256 与它报的一致，与引用落地的 `3620703` 相同；vendor 目录与 pin `7340e8e` 没动，没有录指纹。69 条引用值都等于 `ref()`。
+- 登记 14 + 50 → 14 + 55（`select: "gain_db=<增益>"`，照已登记的 `p1db_inband_dbm@gain_db=40`）；fixture 换成 `e5e3549`。
+
 ## 2026-12-05 · 登记 fmcw_radar 的两条天线增益引用（#73，pin 不变）（feat/register-fmcw73）
 
 - fmcw_radar#49 把 60 GHz 档收发天线从占位 10 dBi 换成 `antenna60.bgt60atr24aip_aip` 的 typ 3.5 dBi；它的默认配置 EIRP 不变、接收侧少 6.5 dB，原 10 dBi 另存成子阵配置。

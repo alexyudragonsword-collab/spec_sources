@@ -22,6 +22,18 @@
 - fmcw_radar、d2d_link vendor 的文件没动。
 - **`mmw60_trx` 要为 ρ = 2 的更正再 pin 一次，已在 mmw60_trx#70 pin 到 `25b2c5e` 并验收（见下）**：`data/ieee80211.yaml` 在 `563cff4` 之后变了，只是 `dmg.data_encoding`：note 改正、新增 `sc_rho2_codeword`、`sc_rho2_pn` 两个字段，原有字段的值不变（见下面"更正"一节）。
 
+### 登记：#75（fmcw_radar 的噪声系数可按接收增益读图，pin 不变）
+- fmcw_radar#51（0.2.38，rebase 合并；jcas60 在 fmcw_radar#50 要的 36 dB 增益档）加了开关 `frontend.nf_from: table | figure`：`figure` 时 NF 取 `rx60.radar_iwr6843_fig7_2` 图上配置那一档的读数，只取图上 30 / 36 / 40 / 44 / 48 dB 五点，别的增益载入配置时拒绝，不插值。默认仍是 `table`，读 `rx60.radar_iwr6843#nf_db` 的 12 dB。
+- 复核：引用落在 `3620703`，at 取它合并后的 `e5e3549`（来源表逐字节相同，sha256 与它报的一致）；它的 pin 仍是 `7340e8e`，vendor 目录自 `317beae` 起没动，本库 `src/` 自 `7340e8e` 起没动，所以不涉及重新 pin、没有录指纹。69 条引用的值都等于 `ref()`；写法照已登记的 `p1db_inband_dbm@gain_db=40`（同一张图，`field` + `select`）。
+- 新登记 5 个引用（fmcw_radar 共 69 个）：
+  - `rx60.radar_iwr6843_fig7_2#nf_db@gain_db=30` = 15.6
+  - `rx60.radar_iwr6843_fig7_2#nf_db@gain_db=36` = 12.2
+  - `rx60.radar_iwr6843_fig7_2#nf_db@gain_db=40` = 11.0
+  - `rx60.radar_iwr6843_fig7_2#nf_db@gain_db=44` = 10.5
+  - `rx60.radar_iwr6843_fig7_2#nf_db@gain_db=48` = 10.3
+- `consumers.yaml`：fmcw_radar at `e5e3549`、pin `7340e8e`、issue fmcw_radar#51。fixture 换成 `fmcw_radar.sources.e5e3549.yaml`（删去 `802495c` 那份）。
+- 图上 40 dB 增益处 11.0 dB、最高增益 10.3 dB，表里的典型值写 12 dB，原文没有解释；本库条目的 note 早已写了这一点，它的条目 note 也照写，没有替原文下结论。
+
 ### 登记：#73（fmcw_radar 的 60 GHz 收发天线增益改读单元值，pin 不变）
 - fmcw_radar#49（rebase 合并）把 `60g_sensing.tx_gain_dbi` / `rx_gain_dbi` 从占位 10 dBi 换成 `antenna60.bgt60atr24aip_aip` 的单个收 / 发天线 typ 3.5 dBi（λ/2 阵里一个单元；与 jcas60 取的 `bgt60tr13c_aip` typ 同值，它取这一条是因为它的引用只能按"键 + 字段"取标量）。
 - 复核：引用落在 `e4068bf`，at 取 `802495c`（只多记了 issue 号，来源表逐字节相同，sha256 与它报的一致）；它的 pin 仍是 `7340e8e`，vendor 目录自 `317beae` 起没动，本库 `src/` 自 `7340e8e` 起没动，所以不涉及重新 pin、没有录指纹。64 条引用的值都等于 `ref()`。

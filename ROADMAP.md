@@ -6,8 +6,7 @@
 
 ## 报回上游（本库不改别的库；要它们做的在那个库开 issue，对方回报后本库验收、关 issue）
 
-### mmw60_trx —— pin 在 `65ff5e4`，mmw60_trx#76 已验收；本库 #26、#29、#33、#43、#48 都已验收并由它关闭
-- `data/regulatory.yaml` 在 `65ff5e4` 之后多了 10 条雷达档（#50）与占用带宽两条（fmcw_radar#46）；`data/ieee80211.yaml` 与 `data/frontend60.yaml` 也变了（#54、#57、#59：新条目、`dmg.golay_sequences` 128 / 64 的更正、`dmg.phy_timing#brpifs_s` 20 → 44 µs）。它读的 `dmg.phy_timing` 字段是 `sbifs_s` 与 `control_preamble_s`，没变；它的 L-CEF（`mmw60.ay.edmg.golay_pair_128`）读 `dmg.golay_sequences`，#57 的更正动了 L-CEF 的 576 / 1152 个码片，链路仿真不发 legacy 部分，指纹不动。**它已在 mmw60_trx#96 重新 pin 到 `0189ee4`（#77）**，还没合并：本库对 PR 头 `4b3b41b` 预先核过（9 个文件去头后逐字节相同，指纹对 `c8f587e` 122 个值逐位相同）。等它在 #77 补上合并提交，核对合并提交的树，再改 `consumers.yaml` 的 `at` / `pin` / `issue`，CHANGELOG 里它的几行"需重新 pin"标上已验收，关 #77。
+### mmw60_trx —— pin 在 `0189ee4`，mmw60_trx#96 已验收（#77，它核对后关）；本库 #26、#29、#33、#43、#48 都已验收并由它关闭
 - 它在 #63 里定了两件：ISCAS 2015 的 7.1 dB 照原文作双边带，另列单边带一行（它本地的 `assumed.rx_nf_dsb_to_ssb_db` = 3 dB）；Asada [5] 的 PAE 剔掉（`assumed.pa60_table1_pae_excluded`，示例 09 的中位数 8.5 → 8.8 %）。都在它本地，本库不用做什么。
 - 它自己记了：示例 09 用的 Table I 中位数 3.3 dB 把 [1]（偏置不当）与 [11]（48 / 52 GHz）也算进去了，重算会动示例输出，在它的 ROADMAP C10 待定。本库不用做什么。
 

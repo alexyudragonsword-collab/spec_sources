@@ -3,6 +3,13 @@
 本文件按倒序记录实质性进展 —— 最新条目在本行正下方。每条保持简短（摘要 + 指针），
 结论沉淀进 `cairn/<topic>.md`。
 
+## 2026-12-11 · 验收 mmw60_trx 的 #77：pin `0189ee4`（feat/accept-mmw60-77）
+
+- PR #78 合并（main `33cb803`）。mmw60_trx#96 压缩合并为 `cf2cf0a`（父 `c8f587e`），树与预核的 PR 头 `4b3b41b` 相同，所以预核的结论（9 个文件逐字节相同、指纹 122 个值逐位相同）就是合并提交的。
+- `consumers.yaml`：mmw60_trx at `cf2cf0a`、pin `0189ee4`、issue mmw60_trx#96。CHANGELOG 里它的 6 行"需重新 pin"标上已验收；ROADMAP 删了那条待办。
+- 四个消费方里三个的 pin 现在都在 `src/` 没再变过的提交上（mmw60_trx `0189ee4`，fmcw_radar、jcas60 `7340e8e`）；d2d_link 仍在 `bbc0ccb`。
+- 留着的：`dmg.golay_sequences` note 里的"前 16 个"等下次改 `ieee80211.yaml`（ROADMAP）。#77 由它核对后关。
+
 ## 2026-12-11 · mmw60_trx 的 #77：重新 pin 到 `0189ee4`（未合并，预核）；更正 #57 的两处说法（feat/issue77-mmw60-golay）
 
 - 它的 mmw60_trx#96 把 pin 从 `65ff5e4` 换到 `0189ee4`。表的条数：ieee80211 58 → 68、frontend60 7 → 28、regulatory 4 → 16（本库复算一致）。

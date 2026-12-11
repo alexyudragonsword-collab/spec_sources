@@ -3,6 +3,22 @@
 本文件按倒序记录实质性进展 —— 最新条目在本行正下方。每条保持简短（摘要 + 指针），
 结论沉淀进 `cairn/<topic>.md`。
 
+## 2026-12-11 · mmw60_trx 的 #77：重新 pin 到 `0189ee4`（未合并，预核）；更正 #57 的两处说法（feat/issue77-mmw60-golay）
+
+- 它的 mmw60_trx#96 把 pin 从 `65ff5e4` 换到 `0189ee4`。表的条数：ieee80211 58 → 68、frontend60 7 → 28、regulatory 4 → 16（本库复算一致）。
+- 预核 PR 头 `4b3b41b`：
+  - 9 个文件去头后与 `0189ee4` 逐字节相同；
+  - 它的 `vendor_check --strict` 报 9 verbatim（另 109 个 wifitrx 文件因这里没有克隆而跳过）；
+  - 指纹（各用自己的工具，两份相同，BLAS 单线程）对 base `c8f587e` 122 个值逐位相同，另 1 个 numba 项两边都报错。
+- 等合并提交再改 `consumers.yaml`、关 #77。
+- **更正（修正 #57 的判断）**：#57 那行写"mmw60_trx 的 Golay 是它自己的构造，不读这条"，写时就不对。
+  - 它的 `golay_pair_128` 自 `442fabd`（11-25 上午）起读 `dmg.golay_sequences`，L-CEF 1152 码片里 576 个随更正变了（9 段 × 64）。
+  - 它 SC 的训练序列仍是自己的构造；链路不发 legacy，所以指纹不动。
+  - CHANGELOG 那行追加了更正，ROADMAP 改了。
+- **更正（#57 的一个数）**：旧、新 Ga128 前 17 个相同，第一个不同在 0 起的下标 17。原来写的是前 16 个相同、从第 17 个起不同。
+  - 其余：Gb128 第一个不同在下标 4，Ga64、Gb64 都在下标 2；各一半位置不同（64 / 32）。
+  - CHANGELOG 已追加；数据文件的 note 留到下次改 `ieee80211.yaml` 时改（ROADMAP），不为一句 note 让两家再 pin。
+
 ## 2026-12-07 · 登记 fmcw_radar 的五条读图 NF 引用（#75，pin 不变）（feat/register-fmcw75）
 
 - fmcw_radar#51（0.2.38）加了 `frontend.nf_from: figure`：NF 取 IWR6843 图 7-2 上配置那一档（30 / 36 / 40 / 44 / 48 dB 增益 → 15.6 / 12.2 / 11.0 / 10.5 / 10.3 dB），别的增益拒绝；默认仍读表值 12 dB。jcas60 的 36 dB 子阵配置用 12.2 dB。

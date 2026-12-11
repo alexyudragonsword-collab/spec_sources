@@ -7,7 +7,7 @@
 ## 报回上游（本库不改别的库；要它们做的在那个库开 issue，对方回报后本库验收、关 issue）
 
 ### mmw60_trx —— pin 在 `65ff5e4`，mmw60_trx#76 已验收；本库 #26、#29、#33、#43、#48 都已验收并由它关闭
-- `data/regulatory.yaml` 在 `65ff5e4` 之后多了 10 条雷达档（#50）与占用带宽两条（fmcw_radar#46）；`data/ieee80211.yaml` 与 `data/frontend60.yaml` 也变了（#54、#57、#59：新条目、`dmg.golay_sequences` 128 / 64 的更正、`dmg.phy_timing#brpifs_s` 20 → 44 µs）。它读的 `dmg.phy_timing` 字段是 `sbifs_s` 与 `control_preamble_s`，没变；Golay 是它自己的构造。下次因别的事重新 pin 时一起；不为此单开 issue。
+- `data/regulatory.yaml` 在 `65ff5e4` 之后多了 10 条雷达档（#50）与占用带宽两条（fmcw_radar#46）；`data/ieee80211.yaml` 与 `data/frontend60.yaml` 也变了（#54、#57、#59：新条目、`dmg.golay_sequences` 128 / 64 的更正、`dmg.phy_timing#brpifs_s` 20 → 44 µs）。它读的 `dmg.phy_timing` 字段是 `sbifs_s` 与 `control_preamble_s`，没变；它的 L-CEF（`mmw60.ay.edmg.golay_pair_128`）读 `dmg.golay_sequences`，#57 的更正动了 L-CEF 的 576 / 1152 个码片，链路仿真不发 legacy 部分，指纹不动。**它已在 mmw60_trx#96 重新 pin 到 `0189ee4`（#77）**，还没合并：本库对 PR 头 `4b3b41b` 预先核过（9 个文件去头后逐字节相同，指纹对 `c8f587e` 122 个值逐位相同）。等它在 #77 补上合并提交，核对合并提交的树，再改 `consumers.yaml` 的 `at` / `pin` / `issue`，CHANGELOG 里它的几行"需重新 pin"标上已验收，关 #77。
 - 它在 #63 里定了两件：ISCAS 2015 的 7.1 dB 照原文作双边带，另列单边带一行（它本地的 `assumed.rx_nf_dsb_to_ssb_db` = 3 dB）；Asada [5] 的 PAE 剔掉（`assumed.pa60_table1_pae_excluded`，示例 09 的中位数 8.5 → 8.8 %）。都在它本地，本库不用做什么。
 - 它自己记了：示例 09 用的 Table I 中位数 3.3 dB 把 [1]（偏置不当）与 [11]（48 / 52 GHz）也算进去了，重算会动示例输出，在它的 ROADMAP C10 待定。本库不用做什么。
 
@@ -42,6 +42,7 @@
 
 ## 其余待办
 
+- **`dmg.golay_sequences` 的 note 改一个数**（mmw60_trx 在 #77 指出，本库复算一致）："Ga128 前 16 个相同、从第 17 个起不同"应为"前 17 个相同、从第 18 个起不同"（0 起的下标 17）。CHANGELOG 已更正；数据文件里的 note 等下次 `ieee80211.yaml` 因别的事改动时改，免得为一句 note 让 mmw60_trx、jcas60 再 pin 一次。
 - **`antenna60.bgt60tr13c_aip` 的 note 补一句半功率宽度与增益不自洽**（fmcw_radar 在 #73 指出）：RX E 65° / H 35° 按 41253 / (θE·θH) 估方向性约 12.6 dBi（TX 65° / 40° 约 12.0），而同表单天线 typ 3.5 dBi、λ/2 格子口径上限 4πA/λ² = 4.97 dBi；原文没有解释（也许宽度是在参考板上带地板或邻元量的）。值不改；下次 `frontend60.yaml` 因别的事改动时补进 note，免得有人把这两个宽度当单元方向图用。
 - **`isolation.tx_rx_tue2018` 的转述可以对原文核了**：它的 note 里"天线级不加 EBG 实测 21–28 dB、加 EBG 30–48 dB；整机不加 EBG 21–27 dB 仿真"是 fmcw_radar 读论文后的转述（mmw60_trx#14）。Adela 博士论文第 4 章就是这篇论文原文（Fig. 4.21 天线级、Fig. 4.22 整机），本地有 PDF。下次 `frontend60.yaml` 因别的事改动时，按图核这几个数、改 note（值 40 / 15 / 20 不变）。
 - **`test_consumers` 的"需重新 pin"守卫太松**：它只查 CHANGELOG 里每个 pin 过时的库有没有**一行**"`<库>` 需重新 pin"，不查那一行是否点到了变了的文件。#59 改了 `frontend60.yaml`，fmcw_radar 也 vendor 它，但 #59 那一行没写 fmcw；因为 fmcw 已有 #54 的一行，测试照样通过（复现：去掉 CHANGELOG 里 fmcw 的"#59，补记"一行，200 个测试仍是 198 通过）。可改成：对每个库、它 pin 之后变了的每个 vendor 文件（`git diff --name-only <pin> HEAD`），要求某一行"需重新 pin"同时写到这个库名和这个文件名。CI 要有完整历史才能 diff。

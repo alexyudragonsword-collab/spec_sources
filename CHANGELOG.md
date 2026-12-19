@@ -7,6 +7,7 @@
 
 `reader.py` 没动。
 
+- **`jcas60` 需重新 pin（#80）；`fmcw_radar` 需重新 pin（#80）**：两者都 vendor 的 `data/radar_targets.yaml` 在它们的 pin（`7340e8e`）之后变了——只在末尾新增 15 条（人体与会动的杂波，见下面 #80 一节），原有 5 条的值都没动（只有 `target_rcs.deep2019_pedestrian_77g` 的 note 末句改为指向新的实测条目），所以 fmcw_radar 按条登记的引用不变、两家的指纹都不该动。fmcw_radar 用不上这些条目，下次 pin 时一起即可。新文件 `data/materials.yaml`（5 条）还没有谁 vendor；jcas60 要读墙的反射就把它加进 vendor 清单。`mmw60_trx`、d2d_link vendor 的文件没动。
 - **fmcw_radar 为 #65、#66 重新 pin，已在 fmcw_radar#48 pin 到 `7340e8e` 并验收（见下）；jcas60 也已在 jcas60#18 pin 到 `7340e8e` 并验收（见下）；`mmw60_trx` 需重新 pin（本库 #65、#66），已在 mmw60_trx#96 pin 到 `0189ee4` 并验收（见下）**：三者都 vendor 的 `data/frontend60.yaml` 新增两条 derived（#65：`rx60.rx_moody2023_rapp_p`、`rx60.amp_spasaro2024_rapp_p`）与 16 条 spec（#66，见下；新前缀 `array60`）。原有条目一条没动，指纹不该动。fmcw_radar 要读前一条换掉它的占位 p；jcas60、mmw60_trx 现在不读。
 - **fmcw_radar 为 #46 重新 pin，已在 fmcw_radar#46 pin 到 `98b1d1b` 并验收（见下）；jcas60 也已在 jcas60#13 pin 到 `98b1d1b` 并验收（见下）；`mmw60_trx` 需重新 pin（fmcw_radar#46），已在 mmw60_trx#96 pin 到 `0189ee4` 并验收（见下）**：三者都 vendor 的 `data/regulatory.yaml` 新增 `fcc15255.radar_occupied_bandwidth` 与 `fcc2.occupied_bandwidth`，`fcc15255.radar_61_61p5` 的 note 加了一句指向它们。原有条目的值都没动：fmcw_radar 按条登记的 44 个 `fcc15255.*` 引用不变，指纹不该动。jcas60、mmw60_trx 不读这几条。
 - **fmcw_radar 为 #59 重新 pin（补记），已一并 pin 到 `98b1d1b` 并验收（见下）**：下一行漏了它。fmcw_radar 也 vendor `data/frontend60.yaml`，#59 在里面新增 3 条 `rx60.*`，原有条目没动，它登记的引用不变、指纹不该动。2026-11-26 在 fmcw_radar#46 的答复里告诉了它，PIN `98b1d1b` 把 #54、#59、#46 的三个文件一并跟上。
@@ -21,6 +22,15 @@
 - **`mmw60_trx` 要为 #43 重新 pin，已在 mmw60_trx#67 pin 到 `563cff4` 并验收（见下）**：`data/ieee80211.yaml` 在 `a9af261` 之后变了（#43，见下）。值变了的有三条：`dmg.control_phy` 的 `stf_chips` 5120 → 6400；`dmg.phy_timing` 的 `data_preamble_s` 1.745e-06 → 1.891e-06、`control_preamble_s` 3.564e-06 → 4.291e-06；`edmg.short_ssw` 的各字段位宽（总长仍 48 位），并多了 `itxss_mu_*` 两列。
 - fmcw_radar、d2d_link vendor 的文件没动。
 - **`mmw60_trx` 要为 ρ = 2 的更正再 pin 一次，已在 mmw60_trx#70 pin 到 `25b2c5e` 并验收（见下）**：`data/ieee80211.yaml` 在 `563cff4` 之后变了，只是 `dmg.data_encoding`：note 改正、新增 `sc_rho2_codeword`、`sc_rho2_pn` 两个字段，原有字段的值不变（见下面"更正"一节）。
+
+### #80（jcas60）：场景的数——墙的反射、人体作为分布目标、会动的杂波（新增 20 条：15 spec + 5 derived）
+- **新文件 `data/materials.yaml`**（5 条）。`itu_p2040.material_properties`：ITU-R P.2040-4（09/2025）Table 3 里 13 种材料的 a、b、c、d 与反射系数公式；`itu_p2040.permittivity_60ghz`、`itu_p2040.reflection_loss_60ghz`（derived）：60 GHz 的复介电常数与半无限介质的菲涅耳反射，法向入射混凝土 −8.12 dB、石膏板 −12.17 dB、木 −15.32 dB、玻璃 −7.31 dB（砖的拟合只到 40 GHz，是外推）。`tgad_cm.reflection_loss`：TGad 信道模型（IEEE 802.11-09/0334r8）的 60 GHz 实测统计，一次反射均值 −10 dB、均方根 4 dB，二次 −16 / 5 dB；`tgad_cm.material_reflection_ntu2009`：五种板材 10°–80° 的反射损耗实测（09/0995r1）。
+- **人体整体 RCS**（`data/radar_targets.yaml`）。`target_rcs.human_jrc2013_24_77g`：JRC 实测两名成年人，76–81 GHz 的频率 / 方位平均 −3.5 到 −6.9 dBsm；`target_rcs.human_tr38901`：3GPP TR 38.901 Rel-19（ETSI V19.5.0）的人体 RCS 模型，均值 −1.37 dBsm、对数正态 3.94 dB，覆盖 0.5–100 GHz；`target_rcs.human_zhang2025_10_36g`（10–36 GHz 暗室单站，近似各向同性，起伏 2.13 dB）；`target_rcs.human_nist2026_28g`（28 GHz 双站的散射点统计与 8 dB 起伏）。
+- **人体分部位**。`target_rcs.human_parts_abadpour2023_77g`：KIT 在 76–81 GHz 实测的头 / 躯干 / 腿 RCS（五人加一个假人），躯干最强、腿低 0–4.2 dB、头低 5.5–11.5 dB；`target_rcs.human_parts_share_abadpour2023_77g`（derived）：三段的占比，五人里躯干 45–62 %、腿 23–47 %、头 5–15 %；`target_rcs.human_scattering_centres_abadpour2023_77g`：带坐标的前四个散射中心；`target_rcs.human_tgbf_cm`：TGbf 信道模型怎样摆人（17 个关节各一个点，每点"假定 8dB"）。
+- **步态速度**。`human_gait.seifert2020_limb_velocity_24g`：跑步机上 19 人，肢体相对躯干的径向速度峰值——步速 1.1 m/s 时脚 2.63、踝 2.14、膝 1.26 m/s；`human_gait.abdulatif2017_foot_velocity`：地面行走脚趾相对地面 4.5 m/s；`human_gait.deep2019_range_doppler_77g`：77 GHz 实测，四肢使回波在距离上围绕躯干铺开约 1.5 m，微多普勒到 5 m/s。
+- **会动的杂波**。`clutter.ceiling_fan_tip_speed_doe`：美国能源部法规（10 CFR 430 附录 U）里家用吊扇的叶尖速度上限 12.2 / 16.3 m/s；`clutter.ceiling_fan_rpm_at_tip_limit`（derived）：52 in 吊扇在上限时 176 / 235 RPM；`clutter.windblown_icm` 与 `clutter.windblown_velocity_rms`（derived）：Billingsley 的风吹植被多普勒谱（经 MDPI 论文转述），风速 1 m/s 时速度均方根约 0.11 m/s。
+- **没有查到的**（写进 ROADMAP 的 jcas60 一节）：手臂单列的 RCS 与速度、躯干速度的起伏、57–71 GHz 的人体实测、起伏对到 Swerling 哪一类；粗糙墙面的散射损耗、静止反射体相对人体的电平；吊扇叶片的 RCS 与叶片数、窗帘与室内植物的任何实测。
+- 新前缀 `itu_p2040`、`tgad_cm`、`human_gait`、`clutter`；`tests/test_iron_rules.py` 的 `FILE_PREFIXES` 与 `RECOMPUTE`（5 条 derived 都只用共享条目复算）、`keys.lock`、AGENTS.md 同步。条目 207 → 227（spec 187 → 202，derived 18 → 23，survey 2）。
 
 ### 验收：#77（mmw60_trx 重新 pin 到 `0189ee4`）
 - mmw60_trx#96 压缩合并为 `cf2cf0a`（父 `c8f587e`），除了换 pin，只动了出处头、基线 JSON、CI、测试（含一条钉住 D / W 的新测试）与它自己的文档；它在本库开 #77 回报。合并提交的树与本库预核的 PR 头 `4b3b41b` 相同。

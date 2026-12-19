@@ -203,3 +203,18 @@ array_tx 要的是面阵实测的复数 S 参数（.sNp），能读到的论文�
 - ✅ #66（jcas60）：Infineon BGT60TR13C 数据手册 Table 72 与 UG091722 3.2；BGT60ATR24AIP V1.0 Table 45；BGT60CUTR13AIP V1.10 Table 21、28 与 product brief；BGT60LTR11AIP V2.61 Table 7；TI SWRU546E 1.2、4.1；SWRZ092B ANA#30、#31；IWR6243 SWRS283A 4、8.7；SPRACF4C 3.11；AWR2243 SWRS223D 7.7；SPRACV2 3.5.4.6；Chauhan arXiv:2107.09138 Table 3.2 → `antenna60.*_aip`、`antenna60.iwr6843aop_evm`、`isolation.iwr6843aop_tx_coupling_nf`、`array60.*`。📥 待取：Adela 博士论文（TU/e 2019，pure.tue.nl/ws/files/138894701/20191104_Adela.pdf，开放获取；下载被会话权限检查拒，待用户定）；par.nsf.gov purl 10060050、10274956、10274958、10295748、10498849；Aziz et al., J. Eng. 2019（doi 10.1049/joe.2018.5343）；PMC7244720。
 - ✅ B. B. Adela 博士论文（TU/e 2019，pure.tue.nl 开放获取，用户 2026-12-01 同意下载）3.3.1、3.4.1、3.4.2、Fig. 3.22；4.3.1、Fig. 4.3 → `isolation.adela2019_onchip_tx_rx`、`isolation.adela2019_patch_coupling_vs_spacing`（读图值）。第 4 章 Fig. 4.21 / 4.22 可核 `isolation.tx_rx_tue2018` 的转述（ROADMAP）。par.nsf.gov 10274956、10274958、10295748 是 IEEE Xplore 出版版本（有水印），未用；10060050、10498849 不对题；Aziz 2019（IET）403；PMC7244720 人机验证。
 - ✅ J. Li et al., IEEE AWPL 20(4) 2021，两篇（par.nsf.gov 10274958、10274956；IEEE Xplore 出版版本，用户 2026-12-02 同意使用）：II、III、IV 节，Fig. 5(b)、Fig. 11（10274958），Fig. 5（10274956）→ `antenna60.li2021_pcb5x5_center_element`、`isolation.li2021_pcb5x5_coupling`、`antenna60.li2021_onchip9x9_scan`（读图值）。10295748（4×4 SiP，仿真）未取。
+
+## 2026-12-19 · #80：场景的数（墙的反射、人体、会动的杂波）
+
+- ✅ Recommendation ITU-R P.2040-4 (09/2025)（itu.int 现行版）Annex 1 的 2.1.4、2.2.1、2.2.2、3 节与 Table 3（Table 3 与式 37 那两页另渲染核对）→ `itu_p2040.*`。P.1238-13 关于反射只指回 P.2040，没建条目。
+- ✅ IEEE 802.11-09/0334r8（TGad 信道模型）3.1、3.3.7、3.4.1、4.3.4；IEEE 802.11-09/0995r1（NTU / MediaTek 板材测量）幻灯片 2、3、13、14、16、19 → `tgad_cm.*`。都是 mentor 的公开提案，不是标准条文。
+- ✅ IEEE 802.11-21/0782r5（TGbf 信道模型）4.3.1–4.3.3 → `target_rcs.human_tgbf_cm`。
+- ✅ JRC78619（EUR 25762 EN，2013）第 2、3 节、结论与附录 D（Figure D.2 那一页另渲染核对）→ `target_rcs.human_jrc2013_24_77g`。附录 D 的极坐标图（RCS 随方位）没读图。
+- ✅ ETSI TR 138 901 V19.5.0（3GPP TR 38.901 Rel-19）7.9.1、7.9.2.1 → `target_rcs.human_tr38901`。公式里的符号在文本抽取里是乱码，结构对过 arXiv:2512.03506 的式 2–5。
+- ✅ S. Abadpour 博士论文（KIT Scientific Publishing 2023，CC BY 4.0）3.1、4.2、4.2.1、5.3、6.2.1，Table 3.1、4.1–4.3、6.1 → `target_rcs.human_parts_abadpour2023_77g`、`target_rcs.human_scattering_centres_abadpour2023_77g`。Fig. 4.6（三段 RCS 随方位）、Fig. 5.8–5.12（距离—速度图）没读图。KIT 仓库 1000141739 是同一工作的 TMTT 出版社版本（IEEE），没下载。
+- ✅ arXiv:2505.20673（Zhang 等，10–36 GHz）III、IV 节与 Table IV、V → `target_rcs.human_zhang2025_10_36g`；arXiv:2610.34405（NIST，28 GHz 双站）II、IV、V 节与 Table II、III → `target_rcs.human_nist2026_28g`（Table IV 的逐点 RCS 模型没收）。
+- ✅ arXiv:2005.05280（Seifert 等）II、III 节与 Table II → `human_gait.seifert2020_limb_velocity_24g`；arXiv:1711.09175（Abdulatif 等）II、IV 节 → `human_gait.abdulatif2017_foot_velocity`；arXiv:1910.13706（Deep 等，已有条目的同一篇）III.A、III.D → `human_gait.deep2019_range_doppler_77g`。
+- ✅ 10 CFR Part 430 Subpart B Appendix U 与 §429.32（eCFR 2026-12-17 版）→ `clutter.ceiling_fan_tip_speed_doe`。
+- ✅ Monti-Guarnieri 等，Remote Sens. 2020, 12(16), 2545（MDPI 开放获取）2.1 节（式 1、2 按 MathML 核对）→ `clutter.windblown_icm`。它转述的 Billingsley（MIT LL TR-997，DTIC ADA312399）没读到：apps.dtic.mil 对自动下载返回 403。
+- 读了没建条目的：arXiv:2512.03506（3GPP Rel-19 ISAC 综述，只用来对 TR 的公式结构）；ITU-R P.833-10 第 5 节（38–42 GHz 植被的透射动态，不是后向散射）；TI SPRY320 / SWRA818 / TIDUF89 与三篇 Infineon 雷达的 arXiv 论文（只点名风扇、窗帘、百叶窗、植物是 60 GHz 的动杂波，没有数）。
+- 没有查到公开出处的：见 ROADMAP 的 jcas60 一节。

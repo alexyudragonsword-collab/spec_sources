@@ -4,6 +4,7 @@ Rule 4 (consumers.yaml) is tests/test_consumers.py; rule 6's grammar is in
 tests/test_reader.py, its use by consumers in tests/test_consumers.py."""
 from __future__ import annotations
 
+import cmath
 import math
 import random
 import re
@@ -21,7 +22,7 @@ DATA_FILES = [f.name for f in ss.data_files()]
 # ------------------------------------------------------------------- rule 1: every entry tagged, and what a tag needs
 def test_rule1_every_entry_is_tagged_cited_and_complete():
     table = ss.all_entries()
-    assert len(table) == 207
+    assert len(table) == 227
     for key, e in table.items():
         assert e.source in ss.SOURCES and e.cite, key
         if e.source == "spec":
@@ -130,6 +131,66 @@ def _cfo(v):
     return (v("liu2025.xo_ppm_tx") + v("liu2025.xo_ppm_rx")) * 1e-6 * v("liu2025.carrier_hz")
 
 
+def _p2040_eps(v, material: str, f_ghz: float) -> complex:
+    """ITU-R P.2040-4 eqs (57)-(59): eps' = a f^b, sigma = c f^d, eps'' = 17.98 sigma / f (f in GHz)."""
+    t = v("itu_p2040.material_properties")
+    i = t["material"].index(material)
+    return complex(t["a"][i] * f_ghz ** t["b"][i], -17.98 * t["c"][i] * f_ghz ** t["d"][i] / f_ghz)
+
+
+def _p2040_permittivity(v) -> dict:
+    want, t = v("itu_p2040.permittivity_60ghz"), v("itu_p2040.material_properties")
+    f, names = want["f_ghz"], want["material"]
+    eps = [_p2040_eps(v, m, f) for m in names]
+    idx = [t["material"].index(m) for m in names]
+    return {"f_ghz": f, "material": names, "eps_real": [e.real for e in eps],
+            "sigma_s_per_m": [t["c"][i] * f ** t["d"][i] for i in idx], "eps_imag": [-e.imag for e in eps]}
+
+
+def _p2040_reflection(v) -> dict:
+    """Fresnel reflection off a half-space, eqs (37a) TE and (37b) TM, as 20 log10 |R|."""
+    want = v("itu_p2040.reflection_loss_60ghz")
+    out = {"f_ghz": want["f_ghz"], "incidence_deg": want["incidence_deg"]}
+    for col in want:
+        if not col.endswith(("_te_db", "_tm_db")):
+            continue
+        eps = _p2040_eps(v, col[:-6], want["f_ghz"])
+        levels = []
+        for deg in want["incidence_deg"]:
+            c, s = math.cos(math.radians(deg)), cmath.sqrt(eps - math.sin(math.radians(deg)) ** 2)
+            r = (c - s) / (c + s) if col.endswith("_te_db") else (eps * c - s) / (eps * c + s)
+            levels.append(20 * math.log10(abs(r)))
+        out[col] = levels
+    return out
+
+
+def _human_part_shares(v) -> dict:
+    t = v("target_rcs.human_parts_abadpour2023_77g")
+    lin = {p: [10 ** (x / 10) for x in t[f"{p}_dbsm"]] for p in ("head", "torso", "legs")}
+    tot = [sum(col) for col in zip(*lin.values(), strict=True)]
+    out = {"model": t["model"], "sum_dbsm": [10 * math.log10(x) for x in tot]}
+    for p, col in lin.items():
+        out[f"{p}_percent"] = [100 * x / s for x, s in zip(col, tot, strict=True)]
+    return out
+
+
+def _fan_rpm(v) -> dict:
+    """10 CFR 429.32(a)(3)(v) read backwards: RPM = tip speed (ft/min) x 12 / (pi x blade span (in))."""
+    want, t = v("clutter.ceiling_fan_rpm_at_tip_limit"), v("clutter.ceiling_fan_tip_speed_doe")
+    out = {"span_in": want["span_in"], "radius_m": [s * 0.0254 / 2 for s in want["span_in"]]}
+    for fpm in (2400, 3200):
+        assert fpm in t["tip_speed_fpm"] and all(s in t["listed_span_in"] for s in want["span_in"])
+        out[f"rpm_at_{fpm}_fpm"] = [fpm * 12 / (math.pi * s) for s in want["span_in"]]
+    return out
+
+
+def _icm_velocity_rms(v) -> dict:
+    """Billingsley's ICM: beta from the wind speed; the spectrum (beta/2) exp(-beta |v|) has rms sqrt(2)/beta."""
+    want, t = v("clutter.windblown_velocity_rms"), v("clutter.windblown_icm")
+    beta = [1 / (t["beta_coeff"] * (math.log10(w * t["mph_per_mps"]) + t["beta_offset"])) for w in want["wind_mps"]]
+    return {"wind_mps": want["wind_mps"], "beta_s_per_m": beta, "velocity_rms_mps": [math.sqrt(2) / b for b in beta]}
+
+
 #: every derived entry recomputed from shared entries only (``v`` is the shared
 #: reader's value()): a derived entry that needs a library's own choice cannot
 #: be written here, so it cannot live in the shared tables.  (value, abs tolerance)
@@ -199,6 +260,15 @@ RECOMPUTE = {
     "isolation.tx_rx_tue2018_no_ebg_min_db": (
         lambda v: v("isolation.tx_rx_tue2018")["with_ebg_db"] - v("isolation.tx_rx_tue2018")["improvement_max_db"],
         0.0),
+    # #80: ITU-R P.2040-4 Table 3 at 60 GHz, and the Fresnel reflection off a half-space of each material
+    "itu_p2040.permittivity_60ghz": (_p2040_permittivity, 5e-5),
+    "itu_p2040.reflection_loss_60ghz": (_p2040_reflection, 0.005),
+    # #80: head / torso / legs as shares of their (incoherent) sum, kept to 0.1 % and 0.1 dB
+    "target_rcs.human_parts_share_abadpour2023_77g": (_human_part_shares, 0.05),
+    # #80: ceiling-fan RPM at the tip-speed limit (0.1 RPM; the radius to 0.1 mm)
+    "clutter.ceiling_fan_rpm_at_tip_limit": (_fan_rpm, 0.05),
+    # #80: the ICM's velocity spread (beta to 0.01 s/m, the rms to 1 mm/s)
+    "clutter.windblown_velocity_rms": (_icm_velocity_rms, 0.005),
 }
 
 
@@ -253,8 +323,9 @@ FILE_PREFIXES = {
     "ieee80211.yaml": {"tgad_em", "ieee80211", "ieee80211ac", "ieee80211be", "ieee80211ay", "ieee80211bf", "dmg",
                        "edmg"},
     "liu2025.yaml": {"liu2025"},
+    "materials.yaml": {"itu_p2040", "tgad_cm"},
     "pa60.yaml": {"pa60"},
-    "radar_targets.yaml": {"target_rcs"},
+    "radar_targets.yaml": {"target_rcs", "human_gait", "clutter"},
     "regulatory.yaml": {"fcc15255", "fcc2"},
     "tdc.yaml": {"tdc"},
     "ucie.yaml": {"ucie"},
@@ -343,7 +414,7 @@ def test_rule5_holds_over_the_whole_data_directory():
     for tag in ss.SOURCES:
         out = subprocess.run(["grep", "-h", "-c", f"source: {tag}", *files], capture_output=True, text=True)
         assert sum(int(n) for n in out.stdout.split()) == len(ss.by_source(tag)), tag
-    assert {t: len(ss.by_source(t)) for t in ss.SOURCES} == {"spec": 187, "survey": 2, "assumed": 0, "derived": 18}
+    assert {t: len(ss.by_source(t)) for t in ss.SOURCES} == {"spec": 202, "survey": 2, "assumed": 0, "derived": 23}
 
 
 def test_rule5_no_tag_spelling_outside_tag_lines_anywhere_in_the_package():

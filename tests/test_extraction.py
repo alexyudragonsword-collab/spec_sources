@@ -94,7 +94,18 @@ NEW = {"isolation.tx_rx_tue2018_no_ebg_min_db",
        # jcas60#66, the Adela 2019 TU/e thesis: per-element on-chip TX-RX coupling, patch coupling vs spacing
        "isolation.adela2019_onchip_tx_rx", "isolation.adela2019_patch_coupling_vs_spacing",
        # jcas60#66, Li et al. AWPL 2021 (user-approved Xplore versions): embedded element, neighbour coupling, scan
-       "antenna60.li2021_pcb5x5_center_element", "isolation.li2021_pcb5x5_coupling", "antenna60.li2021_onchip9x9_scan"}
+       "antenna60.li2021_pcb5x5_center_element", "isolation.li2021_pcb5x5_coupling", "antenna60.li2021_onchip9x9_scan",
+       # issue #80 (jcas60): the scene -- wall reflection (ITU-R P.2040-4, TGad channel model), the human body as a
+       # distributed moving target (JRC, KIT, 3GPP TR 38.901, arXiv), moving clutter (10 CFR 430 App. U, the ICM)
+       "itu_p2040.material_properties", "itu_p2040.permittivity_60ghz", "itu_p2040.reflection_loss_60ghz",
+       "tgad_cm.reflection_loss", "tgad_cm.material_reflection_ntu2009",
+       "target_rcs.human_jrc2013_24_77g", "target_rcs.human_tr38901", "target_rcs.human_zhang2025_10_36g",
+       "target_rcs.human_nist2026_28g", "target_rcs.human_parts_abadpour2023_77g",
+       "target_rcs.human_parts_share_abadpour2023_77g", "target_rcs.human_scattering_centres_abadpour2023_77g",
+       "target_rcs.human_tgbf_cm", "human_gait.seifert2020_limb_velocity_24g",
+       "human_gait.abdulatif2017_foot_velocity", "human_gait.deep2019_range_doppler_77g",
+       "clutter.ceiling_fan_tip_speed_doe", "clutter.ceiling_fan_rpm_at_tip_limit", "clutter.windblown_icm",
+       "clutter.windblown_velocity_rms"}
 #: migrated entries since read in the original (milestone 2): survey -> spec. Their value and unit
 #: still equal the source table; tag, cite, note, quote and section are the verification's own.
 VERIFIED = {k: "0.3.0 (IEEE 802.11-09/0296r16)" for k in (
@@ -267,7 +278,7 @@ def test_every_shared_entry_is_accounted_for():
     mmw = {_now(k) for k, e in fixture_entries(MMW60).items() if e["source"] != "assumed" and k not in MMW60_STAYS}
     ucie = set(ss.legacy_keys("d2d_link").values())
     assert set(ss.all_entries()) == mmw | ucie | NEW
-    assert len(mmw) + len(ucie) + len(NEW) == 63 + 16 + 128 == 207
+    assert len(mmw) + len(ucie) + len(NEW) == 63 + 16 + 148 == 227
     assert set(CHANGED) <= set(ss.all_entries())
 
 

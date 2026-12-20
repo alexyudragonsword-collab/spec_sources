@@ -620,6 +620,8 @@ consumers:
 #              → 跟到 98b1d1b（jcas60#13 压缩合并为 f7fece6，父 348c536，2026-11-26），只多了 #46 的两条 regulatory 条目，它不读。
 #              → #66 的阵列单元、耦合与失配（7340e8e，2026-12-04），文件不变。只换 pin 是 jcas60#18（压缩为 9c325bf，父 fd930ef），
 #              用上是 jcas60#19（7761d19）；它验收后关了 #66。读的 #66 条目写在它的 assumed 表里（按键读，不按条登记）。
+#              → #80 的场景的数（f25d122，2026-12-19），文件加了 materials.yaml。只换 pin 是 jcas60#39（压缩为 34efaaf，
+#              父 82bb902，同一个提交里它也换了 fmcw_radar 的 pin）；它验收后关了 #80。用上在它的 #40–#42，没有再动 vendor 目录。
 #   d2d_link   里程碑 2 第 3 批（bbc0ccb，d2d_link#2，2026-11-14）；它的垫片把 ucie.raw_ber_by_rate 用 ref 展开成分档的 BER 目标
 #              （只查找，不抄数，所以不按条登记）。
 vendored:
@@ -639,11 +641,11 @@ vendored:
             data/windows.yaml, data/regulatory.yaml]
 
   - repo: jcas60
-    at: 7761d19ca82e9765132f38a4db7a01f2a51f3b5e
-    pin: 7340e8eab1b32c35023e19c82a7e49b6e3aa05ff
-    issue: "jcas60#18"
+    at: 34efaaf1c53dd47162be36ae9cd8c19d993b907d
+    pin: f25d122f574332bd410bf0d0b186353ac6929227
+    issue: "jcas60#39"
     files: [reader.py, data/ieee80211.yaml, data/regulatory.yaml, data/frontend60.yaml, data/radar_targets.yaml,
-            data/atmosphere.yaml]
+            data/atmosphere.yaml, data/materials.yaml]
 
   - repo: d2d_link
     at: d5d34a62aa581a1f5a8d9db486703038ae6b7d39

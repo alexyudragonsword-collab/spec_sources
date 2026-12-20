@@ -3,6 +3,16 @@
 本文件按倒序记录实质性进展 —— 最新条目在本行正下方。每条保持简短（摘要 + 指针），
 结论沉淀进 `cairn/<topic>.md`。
 
+## 2026-12-20 · 验收 jcas60 的 #80：pin `f25d122`（feat/80-accept）
+
+- PR #81 压缩合并为 main `f25d122`（2026-12-19），当天在 #80 答复；jcas60 当天重新 pin（jcas60#39，`34efaaf`，父 `82bb902`）、验收并关了 #80。
+- 7 个 vendor 文件去掉 2 行出处头后与 `f25d122` 逐字节相同（`34efaaf` 与它的 main `75465e7` 都核了）；它的 `vendor_check --strict` 22 verbatim；六张表 142 条（spec 126 / derived 15 / survey 1）。
+- 指纹（各目录跑各自的工具，BLAS 单线程，两份并行）：6045 个值，6044 个逐位相同，动的只有 `table.text`（印着 fmcw_radar pin 的一行）。**它回报的总数 5480 与实测 6045 不符**，是它那边记旧了（它的 LOG 里 5480 → 6045 发生在换 pin 之前），不影响结论。
+- 它读了 20 条里的 13 条（清单在 CHANGELOG 的验收节）；总 RCS 保持 −10 dBsm 是它的用户定的，实测值只进灵敏度行。它说**吊扇叶片的 RCS 是承重的**（−10 dBsm 时目标多要 0.15 dB，+10 dBsm 时 5 m 处 Pd 0.514），写进了 ROADMAP 的"没有查到"那一条。
+- `consumers.yaml`：jcas60 at `34efaaf`、pin `f25d122`、issue jcas60#39、文件 6 → 7。fmcw_radar 的 main `efa5da5` 仍 pin 在 `7340e8e`，`radar_targets.yaml` 落后，不单独催，记在 ROADMAP。
+- **更正（对 2026-12-19 向用户说的一句）**：当时说提交信息里头的占比"5–15 %"写错了、note 里"腿低 0–4.2 dB"要改。重看：5–15 % 是五名受试者（不含假人 DU 的 4.1 %）的范围，与条目的 note 一致，没有错；note 里已写明"PA 的腿与躯干相当"，也不用改。数据文件不动。
+- 下一步：等 fmcw_radar 下次 pin；#80 没查到的几项读到出处再开新 issue。
+
 ## 2026-12-19 · jcas60 的 #80：场景的数（墙的反射、人体分布目标、会动的杂波），20 条（feat/80-scene-numbers）
 
 - 条目 207 → 227：spec 187 → 202，derived 18 → 23，survey 2。新文件 `data/materials.yaml`（5 条），`data/radar_targets.yaml` 5 → 20 条；`ieee80211.yaml` 没动（TGad / TGbf 的两份信道模型数分别进了 materials 与 radar_targets，免得 mmw60_trx 再 pin）。

@@ -7,7 +7,7 @@
 
 `reader.py` 没动。
 
-- **`jcas60` 需重新 pin（#80）；`fmcw_radar` 需重新 pin（#80）**：两者都 vendor 的 `data/radar_targets.yaml` 在它们的 pin（`7340e8e`）之后变了——只在末尾新增 15 条（人体与会动的杂波，见下面 #80 一节），原有 5 条的值都没动（只有 `target_rcs.deep2019_pedestrian_77g` 的 note 末句改为指向新的实测条目），所以 fmcw_radar 按条登记的引用不变、两家的指纹都不该动。fmcw_radar 用不上这些条目，下次 pin 时一起即可。新文件 `data/materials.yaml`（5 条）还没有谁 vendor；jcas60 要读墙的反射就把它加进 vendor 清单。`mmw60_trx`、d2d_link vendor 的文件没动。
+- **jcas60 为 #80 重新 pin，已在 jcas60#39 pin 到 `f25d122` 并验收（见下）；`fmcw_radar` 需重新 pin（#80）**：两者都 vendor 的 `data/radar_targets.yaml` 在它们的 pin（`7340e8e`）之后变了——只在末尾新增 15 条（人体与会动的杂波，见下面 #80 一节），原有 5 条的值都没动（只有 `target_rcs.deep2019_pedestrian_77g` 的 note 末句改为指向新的实测条目），所以 fmcw_radar 按条登记的引用不变、两家的指纹都不该动。fmcw_radar 用不上这些条目，下次 pin 时一起即可。新文件 `data/materials.yaml`（5 条）还没有谁 vendor；jcas60 要读墙的反射就把它加进 vendor 清单。`mmw60_trx`、d2d_link vendor 的文件没动。
 - **fmcw_radar 为 #65、#66 重新 pin，已在 fmcw_radar#48 pin 到 `7340e8e` 并验收（见下）；jcas60 也已在 jcas60#18 pin 到 `7340e8e` 并验收（见下）；`mmw60_trx` 需重新 pin（本库 #65、#66），已在 mmw60_trx#96 pin 到 `0189ee4` 并验收（见下）**：三者都 vendor 的 `data/frontend60.yaml` 新增两条 derived（#65：`rx60.rx_moody2023_rapp_p`、`rx60.amp_spasaro2024_rapp_p`）与 16 条 spec（#66，见下；新前缀 `array60`）。原有条目一条没动，指纹不该动。fmcw_radar 要读前一条换掉它的占位 p；jcas60、mmw60_trx 现在不读。
 - **fmcw_radar 为 #46 重新 pin，已在 fmcw_radar#46 pin 到 `98b1d1b` 并验收（见下）；jcas60 也已在 jcas60#13 pin 到 `98b1d1b` 并验收（见下）；`mmw60_trx` 需重新 pin（fmcw_radar#46），已在 mmw60_trx#96 pin 到 `0189ee4` 并验收（见下）**：三者都 vendor 的 `data/regulatory.yaml` 新增 `fcc15255.radar_occupied_bandwidth` 与 `fcc2.occupied_bandwidth`，`fcc15255.radar_61_61p5` 的 note 加了一句指向它们。原有条目的值都没动：fmcw_radar 按条登记的 44 个 `fcc15255.*` 引用不变，指纹不该动。jcas60、mmw60_trx 不读这几条。
 - **fmcw_radar 为 #59 重新 pin（补记），已一并 pin 到 `98b1d1b` 并验收（见下）**：下一行漏了它。fmcw_radar 也 vendor `data/frontend60.yaml`，#59 在里面新增 3 条 `rx60.*`，原有条目没动，它登记的引用不变、指纹不该动。2026-11-26 在 fmcw_radar#46 的答复里告诉了它，PIN `98b1d1b` 把 #54、#59、#46 的三个文件一并跟上。
@@ -22,6 +22,13 @@
 - **`mmw60_trx` 要为 #43 重新 pin，已在 mmw60_trx#67 pin 到 `563cff4` 并验收（见下）**：`data/ieee80211.yaml` 在 `a9af261` 之后变了（#43，见下）。值变了的有三条：`dmg.control_phy` 的 `stf_chips` 5120 → 6400；`dmg.phy_timing` 的 `data_preamble_s` 1.745e-06 → 1.891e-06、`control_preamble_s` 3.564e-06 → 4.291e-06；`edmg.short_ssw` 的各字段位宽（总长仍 48 位），并多了 `itxss_mu_*` 两列。
 - fmcw_radar、d2d_link vendor 的文件没动。
 - **`mmw60_trx` 要为 ρ = 2 的更正再 pin 一次，已在 mmw60_trx#70 pin 到 `25b2c5e` 并验收（见下）**：`data/ieee80211.yaml` 在 `563cff4` 之后变了，只是 `dmg.data_encoding`：note 改正、新增 `sc_rho2_codeword`、`sc_rho2_pn` 两个字段，原有字段的值不变（见下面"更正"一节）。
+
+### 验收：#80（jcas60 重新 pin 到 `f25d122`，vendor 清单加上 `data/materials.yaml`）
+- jcas60#39 压缩为 `34efaaf`（父 `82bb902`）只换 pin（同一个提交里它也把 fmcw_radar 的 pin 换到 `8ab2283`）。7 个 vendor 文件（`reader.py` 与六张表）去掉出处头后与 `f25d122` 逐字节相同；它的 main `75465e7`（jcas60#44）上仍相同。它的 `vendor_check --strict`：22 个文件全 verbatim；`tests/test_vendor.py` 9 个测试通过。
+- 指纹（`82bb902` 与 `34efaaf` 各在自己的目录里跑自己的 `tools/fingerprint.py`，工具逐字节相同；BLAS 单线程）：6045 个值里 6044 个逐位相同，动的只有 `table.text`——示例 00 末尾印着 fmcw_radar 的 pin 的那一行，与本库的条目无关。它回报里写的总数是 5480，那是它里程碑 2 之前的个数，实际录到 6045；结论相同。
+- 它 vendor 的六张表共 142 条（spec 126 / derived 15 / survey 1），本库用自己的读取器数过，相同。它自己复算了四条 derived（108 个反射损耗差 ≤ 0.005 dB；三段占比；吊扇转速；风吹植被的 rms）。
+- 它的用法（按键读，不按条登记；写在它的里程碑 2 第 2–4 步，jcas60#40–#42）：20 条里读了 13 条——`target_rcs.human_parts_abadpour2023_77g` 与它的占比、`human_gait.seifert2020_limb_velocity_24g`、`target_rcs.human_tr38901`、`target_rcs.human_jrc2013_24_77g`（后两条只进灵敏度行，总 RCS 它的用户定了保持 −10 dBsm）；`itu_p2040.*` 三条与 `tgad_cm.reflection_loss`；`clutter.*` 四条。本库在答复里给的墙的等效 RCS 算式（π·R²·|Γ|²）它记成了本地的 assumed。
+- `consumers.yaml`：jcas60 at `34efaaf`、pin `f25d122`、issue jcas60#39、文件加 `data/materials.yaml`。它验收后关了 #80。fmcw_radar 仍在 `7340e8e`，上面那一行的"`fmcw_radar` 需重新 pin（#80）"留着。
 
 ### #80（jcas60）：场景的数——墙的反射、人体作为分布目标、会动的杂波（新增 20 条：15 spec + 5 derived）
 - **新文件 `data/materials.yaml`**（5 条）。`itu_p2040.material_properties`：ITU-R P.2040-4（09/2025）Table 3 里 13 种材料的 a、b、c、d 与反射系数公式；`itu_p2040.permittivity_60ghz`、`itu_p2040.reflection_loss_60ghz`（derived）：60 GHz 的复介电常数与半无限介质的菲涅耳反射，法向入射混凝土 −8.12 dB、石膏板 −12.17 dB、木 −15.32 dB、玻璃 −7.31 dB（砖的拟合只到 40 GHz，是外推）。`tgad_cm.reflection_loss`：TGad 信道模型（IEEE 802.11-09/0334r8）的 60 GHz 实测统计，一次反射均值 −10 dB、均方根 4 dB，二次 −16 / 5 dB；`tgad_cm.material_reflection_ntu2009`：五种板材 10°–80° 的反射损耗实测（09/0995r1）。

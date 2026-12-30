@@ -105,7 +105,9 @@ NEW = {"isolation.tx_rx_tue2018_no_ebg_min_db",
        "target_rcs.human_tgbf_cm", "human_gait.seifert2020_limb_velocity_24g",
        "human_gait.abdulatif2017_foot_velocity", "human_gait.deep2019_range_doppler_77g",
        "clutter.ceiling_fan_tip_speed_doe", "clutter.ceiling_fan_rpm_at_tip_limit", "clutter.windblown_icm",
-       "clutter.windblown_velocity_rms"}
+       "clutter.windblown_velocity_rms",
+       # #83 (d2d_link): the tutorial's slide 57 clock table by rate, and its two phases as UI
+       "ucie.forwarded_clock_by_rate", "ucie.forwarded_clock_phase_ui"}
 #: migrated entries since read in the original (milestone 2): survey -> spec. Their value and unit
 #: still equal the source table; tag, cite, note, quote and section are the verification's own.
 VERIFIED = {k: "0.3.0 (IEEE 802.11-09/0296r16)" for k in (
@@ -278,7 +280,7 @@ def test_every_shared_entry_is_accounted_for():
     mmw = {_now(k) for k, e in fixture_entries(MMW60).items() if e["source"] != "assumed" and k not in MMW60_STAYS}
     ucie = set(ss.legacy_keys("d2d_link").values())
     assert set(ss.all_entries()) == mmw | ucie | NEW
-    assert len(mmw) + len(ucie) + len(NEW) == 63 + 16 + 148 == 227
+    assert len(mmw) + len(ucie) + len(NEW) == 63 + 16 + 150 == 229
     assert set(CHANGED) <= set(ss.all_entries())
 
 

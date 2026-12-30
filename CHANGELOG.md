@@ -7,6 +7,7 @@
 
 `reader.py` 没动。
 
+- **`d2d_link` 需重新 pin（#83）**：它 vendor 的 `data/ucie.yaml` 变了——`ucie.forwarded_clock` 的 note、quote、section 改了（值与单位没动），新增 `ucie.forwarded_clock_by_rate` 与 `ucie.forwarded_clock_phase_ui`（见下面 #83 一节）。原有条目的值一个没动，它的指纹不该动；它钉在 quote 上的那一段 `32 | 16, 8; 24 | 12, 6; 16 | 8; 12 | 6; 8 | 4; 4 | 2` 原样留着。
 - **jcas60 为 #80 重新 pin，已在 jcas60#39 pin 到 `f25d122` 并验收（见下）；`fmcw_radar` 需重新 pin（#80）**：两者都 vendor 的 `data/radar_targets.yaml` 在它们的 pin（`7340e8e`）之后变了——只在末尾新增 15 条（人体与会动的杂波，见下面 #80 一节），原有 5 条的值都没动（只有 `target_rcs.deep2019_pedestrian_77g` 的 note 末句改为指向新的实测条目），所以 fmcw_radar 按条登记的引用不变、两家的指纹都不该动。fmcw_radar 用不上这些条目，下次 pin 时一起即可。新文件 `data/materials.yaml`（5 条）还没有谁 vendor；jcas60 要读墙的反射就把它加进 vendor 清单。`mmw60_trx`、d2d_link vendor 的文件没动。
 - **fmcw_radar 为 #65、#66 重新 pin，已在 fmcw_radar#48 pin 到 `7340e8e` 并验收（见下）；jcas60 也已在 jcas60#18 pin 到 `7340e8e` 并验收（见下）；`mmw60_trx` 需重新 pin（本库 #65、#66），已在 mmw60_trx#96 pin 到 `0189ee4` 并验收（见下）**：三者都 vendor 的 `data/frontend60.yaml` 新增两条 derived（#65：`rx60.rx_moody2023_rapp_p`、`rx60.amp_spasaro2024_rapp_p`）与 16 条 spec（#66，见下；新前缀 `array60`）。原有条目一条没动，指纹不该动。fmcw_radar 要读前一条换掉它的占位 p；jcas60、mmw60_trx 现在不读。
 - **fmcw_radar 为 #46 重新 pin，已在 fmcw_radar#46 pin 到 `98b1d1b` 并验收（见下）；jcas60 也已在 jcas60#13 pin 到 `98b1d1b` 并验收（见下）；`mmw60_trx` 需重新 pin（fmcw_radar#46），已在 mmw60_trx#96 pin 到 `0189ee4` 并验收（见下）**：三者都 vendor 的 `data/regulatory.yaml` 新增 `fcc15255.radar_occupied_bandwidth` 与 `fcc2.occupied_bandwidth`，`fcc15255.radar_61_61p5` 的 note 加了一句指向它们。原有条目的值都没动：fmcw_radar 按条登记的 44 个 `fcc15255.*` 引用不变，指纹不该动。jcas60、mmw60_trx 不读这几条。
@@ -22,6 +23,15 @@
 - **`mmw60_trx` 要为 #43 重新 pin，已在 mmw60_trx#67 pin 到 `563cff4` 并验收（见下）**：`data/ieee80211.yaml` 在 `a9af261` 之后变了（#43，见下）。值变了的有三条：`dmg.control_phy` 的 `stf_chips` 5120 → 6400；`dmg.phy_timing` 的 `data_preamble_s` 1.745e-06 → 1.891e-06、`control_preamble_s` 3.564e-06 → 4.291e-06；`edmg.short_ssw` 的各字段位宽（总长仍 48 位），并多了 `itxss_mu_*` 两列。
 - fmcw_radar、d2d_link vendor 的文件没动。
 - **`mmw60_trx` 要为 ρ = 2 的更正再 pin 一次，已在 mmw60_trx#70 pin 到 `25b2c5e` 并验收（见下）**：`data/ieee80211.yaml` 在 `563cff4` 之后变了，只是 `dmg.data_encoding`：note 改正、新增 `sc_rho2_codeword`、`sc_rho2_pn` 两个字段，原有字段的值不变（见下面"更正"一节）。
+
+### #83（d2d_link）：前向时钟的 Phase-1 / Phase-2 是两根时钟线各自的相位（改 1 条的文字，新增 1 spec + 1 derived）
+- **起因**：`ucie.forwarded_clock` 的 note 原来写"速率 / 4 的一档（6 / 8 GHz，4 路交织，相位 45° / 135°）"，没说是谁的相位。d2d_link 0.15.0–0.18.8 把它读成一根时钟上的两个采样相位，把速率 / 4 建成一根时钟、在沿之间内插，读出一个不存在的改善（x1 残余 365.5 → 334.2 fs、眼宽 0.783 → 0.798 UI）；0.19.0 按原图改成正交的两根线后报回。
+- **重读原文**（Hot Chips 2023 教程，2026-12-30）：slide 57 的表有 Phase -1、Phase-2、De-skew 三列，原 quote 只摘了前两列；同页框图里 TXCK 到 RXCK 之间是两根线，分别标 Phase-1、Phase-2，RXCK 之后才是 Phase Gen 与 2/4 Phases；slide 58 的时序图把两根画成两条波形，名为 Quad Clock Phase -1 / Phase - 2（这两个名字在 PDF 的文字层里）。d2d_link 的读法成立。
+- **`ucie.forwarded_clock`**（值、单位、标签不变）：note 写明是两根线的相位——速率 / 2 时 90° / 270°（互补），速率 / 4 时 45° / 135°（正交）——以及原文没写的三件（角度相对谁、速率 / 4 时每一相是否差分、slide 57 与 58 没有互相指明）；quote 补上整张表与框图上的标注；section 加 slide 58。
+- **新增 `ucie.forwarded_clock_by_rate`**（spec）：那张表按速率读。`clock_ghz` 六个速率都有（2 / 4 / 6 / 8 / 12 / 16 GHz），`quad_clock_ghz` 只在 `quad_data_rate_gtps` = 24 / 32（6 / 8 GHz）；`deskew` 在 4 / 8 GT/s 是 Optional，12 GT/s 起 Required。d2d_link 写在代码里的 `(24, 32)` 可以改成按键读。
+- **新增 `ucie.forwarded_clock_phase_ui`**（derived）：角度按时钟周期折成 UI。两档的周期是 2 UI 与 4 UI，Phase-1 都是 0.5 UI、Phase-2 都是 1.5 UI，两根线相隔 1 UI；所以速率 / 4 时每个 UI 仍有一个沿，不需要在沿之间内插。
+- **没有建条目的**：发端 `PI + DCC` 校正后剩多少、收端 `Phase Gen` 直接用四个沿还是再生成，原文只有框图上的方块，没有数。slide 58 还有时钟 postamble 16 UI / 32 UI 与门控的 8 UI 边界，没有人要，没建。
+- 条目 227 → 229（spec 203 / derived 24 / survey 2）。
 
 ### 验收：#80（jcas60 重新 pin 到 `f25d122`，vendor 清单加上 `data/materials.yaml`）
 - jcas60#39 压缩为 `34efaaf`（父 `82bb902`）只换 pin（同一个提交里它也把 fmcw_radar 的 pin 换到 `8ab2283`）。7 个 vendor 文件（`reader.py` 与六张表）去掉出处头后与 `f25d122` 逐字节相同；它的 main `75465e7`（jcas60#44）上仍相同。它的 `vendor_check --strict`：22 个文件全 verbatim；`tests/test_vendor.py` 9 个测试通过。

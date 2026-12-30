@@ -260,3 +260,5 @@ clutter.ceiling_fan_tip_speed_doe  added=unreleased
 clutter.ceiling_fan_rpm_at_tip_limit  added=unreleased
 clutter.windblown_icm  added=unreleased
 clutter.windblown_velocity_rms  added=unreleased
+ucie.forwarded_clock_by_rate  added=unreleased
+ucie.forwarded_clock_phase_ui  added=unreleased

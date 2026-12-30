@@ -218,3 +218,9 @@ array_tx 要的是面阵实测的复数 S 参数（.sNp），能读到的论文�
 - ✅ Monti-Guarnieri 等，Remote Sens. 2020, 12(16), 2545（MDPI 开放获取）2.1 节（式 1、2 按 MathML 核对）→ `clutter.windblown_icm`。它转述的 Billingsley（MIT LL TR-997，DTIC ADA312399）没读到：apps.dtic.mil 对自动下载返回 403。
 - 读了没建条目的：arXiv:2512.03506（3GPP Rel-19 ISAC 综述，只用来对 TR 的公式结构）；ITU-R P.833-10 第 5 节（38–42 GHz 植被的透射动态，不是后向散射）；TI SPRY320 / SWRA818 / TIDUF89 与三篇 Infineon 雷达的 arXiv 论文（只点名风扇、窗帘、百叶窗、植物是 60 GHz 的动杂波，没有数）。
 - 没有查到公开出处的：见 ROADMAP 的 jcas60 一节。
+
+## 2026-12-30 · #83：前向时钟的两个相位（d2d_link 报回）
+
+- ✅ 重读 Hot Chips 2023 的 UCIe 教程（同上一份 PDF，重新从 hc2023.hotchips.org 取）slide 57、58。slide 57 的表与框图是嵌入的图片，`pdftotext` 取不到，渲染成位图后逐格读：表头 `Data rate (GT/s) | Clock freq. (fCK) (GHz) | Phase -1 | Phase-2 | De-skew (Req/Opt)`，8 行；框图时钟通路上的标注依次是 TXCK、Phase-1、Phase-2（两根线）、RXCK、Phase Gen、2/4 Phases。slide 58 的波形名（Clock、Quad Clock Phase -1、Quad Clock Phase - 2）与 `Clock Postamble 16 UI / 32 UI` 在文字层里。→ `ucie.forwarded_clock`（改 note、quote、section）、`ucie.forwarded_clock_by_rate`。
+- 读图、没有建条目的：slide 58 的时序图上，时钟沿画在数据 UI 的中间；Quad Clock 两条波形周期 4 UI、相隔 1 UI，四个沿轮流落在相邻的 UI 上。
+- UCIe 规范本身仍然不读（许可协议禁止输入 AI 系统）。

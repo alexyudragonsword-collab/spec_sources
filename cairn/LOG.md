@@ -3,6 +3,16 @@
 本文件按倒序记录实质性进展 —— 最新条目在本行正下方。每条保持简短（摘要 + 指针），
 结论沉淀进 `cairn/<topic>.md`。
 
+## 2026-12-30 · d2d_link 的 #83：前向时钟的两个相位是两根线的（feat/83-ucie-clock-phases）
+
+- d2d_link 报回：`ucie.forwarded_clock` 的 note 只写"相位 45° / 135°"，没说是谁的；它 0.15.0–0.18.8 读成一根时钟上的两个采样相位，读出一个不存在的改善（x1 残余 365.5 → 334.2 fs、眼宽 0.783 → 0.798 UI），0.19.0 改成正交的两根线。
+- 重读 Hot Chips 2023 教程（公开；规范本身不读）：slide 57 的表与框图是图片，渲染后看——表有 Phase -1 / Phase-2 / De-skew 三列，框图 TXCK → RXCK 之间两根线标 Phase-1、Phase-2；slide 58 的文字层里有 Quad Clock Phase -1、Quad Clock Phase - 2 两条波形名。**它的读法成立**。
+- `ucie.forwarded_clock`：值、单位不变；note、quote、section 改了。原 quote 里它测试钉住的那一段原样留着。
+- 新增 2 条，227 → 229（spec 203 / derived 24 / survey 2）：`ucie.forwarded_clock_by_rate`（速率 4…32 GT/s 的时钟 2…16 GHz、90° / 270°；24 / 32 GT/s 另有 6 / 8 GHz、45° / 135°；De-skew 4 / 8 GT/s Optional，其余 Required），`ucie.forwarded_clock_phase_ui`（周期 2 / 4 UI，Phase-1 都是 0.5 UI、Phase-2 都是 1.5 UI，相隔 1 UI）。
+- **被推翻的写法**：本库 2026-11-14 核实这条时 note 把"4 路交织"与"相位 45° / 135°"并排写，像是在说采样相位；原图上这两个角度是时钟线的。当时 quote 也只摘了表的前两列。
+- 原文没有的写进 ROADMAP：角度相对谁（时序图上沿在 UI 中间，是读图）、速率 / 4 时每一相是否差分、`PI + DCC` 与 `Phase Gen` 的数。
+- 下一步：合并后在 #83 答复 PIN；d2d_link 重新 pin 后验收，本库关 #83。
+
 ## 2026-12-20 · 验收 jcas60 的 #80：pin `f25d122`（feat/80-accept）
 
 - PR #81 压缩合并为 main `f25d122`（2026-12-19），当天在 #80 答复；jcas60 当天重新 pin（jcas60#39，`34efaaf`，父 `82bb902`）、验收并关了 #80。

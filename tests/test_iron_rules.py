@@ -22,7 +22,7 @@ DATA_FILES = [f.name for f in ss.data_files()]
 # ------------------------------------------------------------------- rule 1: every entry tagged, and what a tag needs
 def test_rule1_every_entry_is_tagged_cited_and_complete():
     table = ss.all_entries()
-    assert len(table) == 227
+    assert len(table) == 229
     for key, e in table.items():
         assert e.source in ss.SOURCES and e.cite, key
         if e.source == "spec":
@@ -191,6 +191,27 @@ def _icm_velocity_rms(v) -> dict:
     return {"wind_mps": want["wind_mps"], "beta_s_per_m": beta, "velocity_rms_mps": [math.sqrt(2) / b for b in beta]}
 
 
+def _forwarded_clock_phase_ui(v) -> dict:
+    """The two forwarded-clock lines' phases as UI: the clock period in UI is data rate / clock frequency
+    (2 at every rate; 4 on the quad rows of 24 / 32 GT/s), a phase is degrees / 360 of that period."""
+    t = v("ucie.forwarded_clock_by_rate")
+    rows = (("clock", "data_rate_gtps", "clock_ghz", "phase_1_deg", "phase_2_deg"),
+            ("quad_clock", "quad_data_rate_gtps", "quad_clock_ghz", "quad_phase_1_deg", "quad_phase_2_deg"))
+    out = {k: [] for k in ("clock", "period_ui", "phase_1_ui", "phase_2_ui",
+                           "phase_2_minus_phase_1_deg", "phase_2_minus_phase_1_ui")}
+    for name, rate, freq, p1, p2 in rows:
+        periods = {r / f for r, f in zip(t[rate], t[freq], strict=True)}
+        assert len(periods) == 1, (name, periods)           # one period in UI on every row of the table
+        period = periods.pop()
+        out["clock"].append(name)
+        out["period_ui"].append(period)
+        out["phase_1_ui"].append(t[p1] / 360 * period)
+        out["phase_2_ui"].append(t[p2] / 360 * period)
+        out["phase_2_minus_phase_1_deg"].append(t[p2] - t[p1])
+        out["phase_2_minus_phase_1_ui"].append((t[p2] - t[p1]) / 360 * period)
+    return out
+
+
 #: every derived entry recomputed from shared entries only (``v`` is the shared
 #: reader's value()): a derived entry that needs a library's own choice cannot
 #: be written here, so it cannot live in the shared tables.  (value, abs tolerance)
@@ -269,6 +290,8 @@ RECOMPUTE = {
     "clutter.ceiling_fan_rpm_at_tip_limit": (_fan_rpm, 0.05),
     # #80: the ICM's velocity spread (beta to 0.01 s/m, the rms to 1 mm/s)
     "clutter.windblown_velocity_rms": (_icm_velocity_rms, 0.005),
+    # #83: the forwarded clock's two phases as UI (exact: 0.5 and 1.5 UI on both the rate/2 and the rate/4 clock)
+    "ucie.forwarded_clock_phase_ui": (_forwarded_clock_phase_ui, 1e-12),
 }
 
 
@@ -414,7 +437,7 @@ def test_rule5_holds_over_the_whole_data_directory():
     for tag in ss.SOURCES:
         out = subprocess.run(["grep", "-h", "-c", f"source: {tag}", *files], capture_output=True, text=True)
         assert sum(int(n) for n in out.stdout.split()) == len(ss.by_source(tag)), tag
-    assert {t: len(ss.by_source(t)) for t in ss.SOURCES} == {"spec": 202, "survey": 2, "assumed": 0, "derived": 23}
+    assert {t: len(ss.by_source(t)) for t in ss.SOURCES} == {"spec": 203, "survey": 2, "assumed": 0, "derived": 24}
 
 
 def test_rule5_no_tag_spelling_outside_tag_lines_anywhere_in_the_package():

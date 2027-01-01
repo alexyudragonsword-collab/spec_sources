@@ -3,6 +3,15 @@
 本文件按倒序记录实质性进展 —— 最新条目在本行正下方。每条保持简短（摘要 + 指针），
 结论沉淀进 `cairn/<topic>.md`。
 
+## 2027-01-01 · 验收 fmcw_radar 跟上 #80 的重新 pin：pin `852c41c`（feat/accept-fmcw-852c41c）
+
+- 用户说 fmcw 回了。本库没有它的新 issue 或评论；查它的 main：0.2.46（fmcw_radar#69，2026-12-24，提交 `067005e`，父 `bf04650`）已把 spec_sources 从 `7340e8e` 换到 `852c41c`，同一个提交里也换了 polar_tx。2026-12-20 看时它还在 `7340e8e`。
+- 7 个 vendor 文件去掉 2 行出处头后与 `852c41c` 逐字节相同（`067005e` 与 main `bcfbe96`）。
+- 指纹：它那个提交还动了 polar_tx（会动数），所以隔离着量——`bf04650` 对"`bf04650` + 新的 vendor 文件"，3846 个值逐位相同；录到的两份里没有 error 段（吸取 d2d_link 那次少录 132 个的教训，先查了）。
+- 来源表自 `e5e3549` 起没动，69 个按条登记的引用不变。`consumers.yaml`：fmcw_radar at `bcfbe96`、pin `852c41c`、issue fmcw_radar#69。
+- 四个消费方现在都不落后：mmw60_trx `0189ee4`、fmcw_radar `852c41c`、jcas60 `f25d122`、d2d_link `76f321f`（各自 vendor 的文件在各自的 pin 之后都没变）。
+- 下一步：没有等本库的 issue；#80、#83 里原文没有的几项读到出处再开新 issue。
+
 ## 2027-01-01 · 验收 d2d_link 的 #83：pin `76f321f`（feat/83-accept）
 
 - PR #84 压缩合并为 main `76f321f`（2026-12-30），当天在 #83 答复；d2d_link 2027-01-01 回报：d2d_link#19 合并为 `417abd8`（父 `e6e0ae1`，改动在 `836a607`，0.19.5）。

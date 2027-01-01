@@ -8,7 +8,7 @@
 `reader.py` 没动。
 
 - **d2d_link 为 #83 重新 pin，已在 d2d_link#19 pin 到 `76f321f` 并验收（见下）**：它 vendor 的 `data/ucie.yaml` 变了——`ucie.forwarded_clock` 的 note、quote、section 改了（值与单位没动），新增 `ucie.forwarded_clock_by_rate` 与 `ucie.forwarded_clock_phase_ui`（见下面 #83 一节）。原有条目的值一个没动，它的指纹不该动；它钉在 quote 上的那一段 `32 | 16, 8; 24 | 12, 6; 16 | 8; 12 | 6; 8 | 4; 4 | 2` 原样留着。
-- **jcas60 为 #80 重新 pin，已在 jcas60#39 pin 到 `f25d122` 并验收（见下）；`fmcw_radar` 需重新 pin（#80）**：两者都 vendor 的 `data/radar_targets.yaml` 在它们的 pin（`7340e8e`）之后变了——只在末尾新增 15 条（人体与会动的杂波，见下面 #80 一节），原有 5 条的值都没动（只有 `target_rcs.deep2019_pedestrian_77g` 的 note 末句改为指向新的实测条目），所以 fmcw_radar 按条登记的引用不变、两家的指纹都不该动。fmcw_radar 用不上这些条目，下次 pin 时一起即可。新文件 `data/materials.yaml`（5 条）还没有谁 vendor；jcas60 要读墙的反射就把它加进 vendor 清单。`mmw60_trx`、d2d_link vendor 的文件没动。
+- **jcas60 为 #80 重新 pin，已在 jcas60#39 pin 到 `f25d122` 并验收（见下）；fmcw_radar 为 #80 重新 pin，已在 fmcw_radar#69 pin 到 `852c41c` 并验收（见下）**：两者都 vendor 的 `data/radar_targets.yaml` 在它们的 pin（`7340e8e`）之后变了——只在末尾新增 15 条（人体与会动的杂波，见下面 #80 一节），原有 5 条的值都没动（只有 `target_rcs.deep2019_pedestrian_77g` 的 note 末句改为指向新的实测条目），所以 fmcw_radar 按条登记的引用不变、两家的指纹都不该动。fmcw_radar 用不上这些条目，下次 pin 时一起即可。新文件 `data/materials.yaml`（5 条）还没有谁 vendor；jcas60 要读墙的反射就把它加进 vendor 清单。`mmw60_trx`、d2d_link vendor 的文件没动。
 - **fmcw_radar 为 #65、#66 重新 pin，已在 fmcw_radar#48 pin 到 `7340e8e` 并验收（见下）；jcas60 也已在 jcas60#18 pin 到 `7340e8e` 并验收（见下）；`mmw60_trx` 需重新 pin（本库 #65、#66），已在 mmw60_trx#96 pin 到 `0189ee4` 并验收（见下）**：三者都 vendor 的 `data/frontend60.yaml` 新增两条 derived（#65：`rx60.rx_moody2023_rapp_p`、`rx60.amp_spasaro2024_rapp_p`）与 16 条 spec（#66，见下；新前缀 `array60`）。原有条目一条没动，指纹不该动。fmcw_radar 要读前一条换掉它的占位 p；jcas60、mmw60_trx 现在不读。
 - **fmcw_radar 为 #46 重新 pin，已在 fmcw_radar#46 pin 到 `98b1d1b` 并验收（见下）；jcas60 也已在 jcas60#13 pin 到 `98b1d1b` 并验收（见下）；`mmw60_trx` 需重新 pin（fmcw_radar#46），已在 mmw60_trx#96 pin 到 `0189ee4` 并验收（见下）**：三者都 vendor 的 `data/regulatory.yaml` 新增 `fcc15255.radar_occupied_bandwidth` 与 `fcc2.occupied_bandwidth`，`fcc15255.radar_61_61p5` 的 note 加了一句指向它们。原有条目的值都没动：fmcw_radar 按条登记的 44 个 `fcc15255.*` 引用不变，指纹不该动。jcas60、mmw60_trx 不读这几条。
 - **fmcw_radar 为 #59 重新 pin（补记），已一并 pin 到 `98b1d1b` 并验收（见下）**：下一行漏了它。fmcw_radar 也 vendor `data/frontend60.yaml`，#59 在里面新增 3 条 `rx60.*`，原有条目没动，它登记的引用不变、指纹不该动。2026-11-26 在 fmcw_radar#46 的答复里告诉了它，PIN `98b1d1b` 把 #54、#59、#46 的三个文件一并跟上。
@@ -23,6 +23,13 @@
 - **`mmw60_trx` 要为 #43 重新 pin，已在 mmw60_trx#67 pin 到 `563cff4` 并验收（见下）**：`data/ieee80211.yaml` 在 `a9af261` 之后变了（#43，见下）。值变了的有三条：`dmg.control_phy` 的 `stf_chips` 5120 → 6400；`dmg.phy_timing` 的 `data_preamble_s` 1.745e-06 → 1.891e-06、`control_preamble_s` 3.564e-06 → 4.291e-06；`edmg.short_ssw` 的各字段位宽（总长仍 48 位），并多了 `itxss_mu_*` 两列。
 - fmcw_radar、d2d_link vendor 的文件没动。
 - **`mmw60_trx` 要为 ρ = 2 的更正再 pin 一次，已在 mmw60_trx#70 pin 到 `25b2c5e` 并验收（见下）**：`data/ieee80211.yaml` 在 `563cff4` 之后变了，只是 `dmg.data_encoding`：note 改正、新增 `sc_rho2_codeword`、`sc_rho2_pn` 两个字段，原有字段的值不变（见下面"更正"一节）。
+
+### 验收：fmcw_radar 跟上 #80（重新 pin 到 `852c41c`）
+- 它没有在本库开 issue，是在自己的 0.2.46（fmcw_radar#69，2026-12-24）里顺带换的：提交 `067005e`（父 `bf04650`），同一个提交里也换了 polar_tx 的 pin。`852c41c` 是本库 #82 合并后的 main，相对它原来的 `7340e8e` 只有 `data/radar_targets.yaml` 变了（#80 末尾多的 15 条）。
+- 7 个 vendor 文件（`reader.py` 与六张表）去掉 2 行出处头后与 `852c41c` 逐字节相同，`067005e` 与它 2027-01-01 的 main `bcfbe96` 都核了；之后没有提交再动它的 vendor 目录。
+- 指纹（隔离这一次换 pin：`bf04650` 对"`bf04650` + `067005e` 的 vendor 文件"，各在自己的目录里跑自己的 `tools/fingerprint.py`；BLAS 单线程）：3846 个值逐位相同，没有一段录成错误。与它 LOG 里写的"spec_sources `852c41c` 不动数"一致。
+- 它的来源表自 `e5e3549` 起没动，按条登记的 69 个引用不变；新增的 15 条它不读。
+- `consumers.yaml`：fmcw_radar at `bcfbe96`、pin `852c41c`、issue fmcw_radar#69，文件不变。它 vendor 的文件在 `852c41c` 之后没有再变（#83 只动了 `ucie.yaml`），现在不落后。
 
 ### 验收：#83（d2d_link 重新 pin 到 `76f321f`，速率 / 4 的速率档改成按键读）
 - d2d_link#19 合并为 `417abd8`（父 `e6e0ae1`；改动在 `836a607`，0.19.5）：换 pin 与改读法在同一个提交里。3 个 vendor 文件（`reader.py`、`data/ucie.yaml`、`legacy_keys/d2d_link.yaml`）去掉 2 行出处头后与 `76f321f` 逐字节相同；它的 `vendor_check --strict` 对着本库报 3 verbatim（另 6 个是别的姊妹库的文件，这里没有克隆，跳过）。

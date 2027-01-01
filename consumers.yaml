@@ -624,6 +624,9 @@ consumers:
 #              父 82bb902，同一个提交里它也换了 fmcw_radar 的 pin）；它验收后关了 #80。用上在它的 #40–#42，没有再动 vendor 目录。
 #   d2d_link   里程碑 2 第 3 批（bbc0ccb，d2d_link#2，2026-11-14）；它的垫片把 ucie.raw_ber_by_rate 用 ref 展开成分档的 BER 目标
 #              （只查找，不抄数，所以不按条登记）。
+#              → #83 的前向时钟两相（76f321f，2026-12-30），文件不变。重新 pin 与改读法在同一个提交 836a607（0.19.5，
+#              d2d_link#19 合并为 417abd8，父 e6e0ae1）；速率 / 4 的速率档改成用 ref 读 ucie.forwarded_clock_by_rate
+#              （只查找，不按条登记）。本库验收后关 #83。
 vendored:
 
   - repo: mmw60_trx
@@ -648,7 +651,7 @@ vendored:
             data/atmosphere.yaml, data/materials.yaml]
 
   - repo: d2d_link
-    at: d5d34a62aa581a1f5a8d9db486703038ae6b7d39
-    pin: bbc0ccb49de4e0071e0bc21ea6bbe73fd92e1428
-    issue: "d2d_link#2"
+    at: 417abd838265d6eef15d671e4701660775cbee3a
+    pin: 76f321f28335d7fdd09dca5894cb71766891c83d
+    issue: "d2d_link#19"
     files: [reader.py, data/ucie.yaml, legacy_keys/d2d_link.yaml]

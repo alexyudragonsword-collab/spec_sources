@@ -610,6 +610,9 @@ consumers:
 #              spec_sources#73；两个新引用落在 e4068bf，at 取它记了 issue 号的 802495c（来源表相同）。
 #              → 噪声系数可按接收增益读图（pin 不变，fmcw_radar#51，2026-12-07）。登记请求在本库 spec_sources#75；
 #              五个新引用落在 3620703，at 取它合并后的 e5e3549（来源表相同）。
+#              → 跟上 #80 的 radar_targets.yaml（852c41c，fmcw_radar#69，0.2.46，2026-12-24），文件不变。换 pin 的提交是
+#              067005e（父 bf04650，同一个提交里它也换了 polar_tx 的 pin）；at 取 2027-01-01 它的 main bcfbe96（vendor 目录与
+#              来源表自 067005e / e5e3549 起没动）。新增的 15 条它不读，69 个引用不变。它没有在本库开 issue。
 #   jcas60     里程碑 0（f9ce3f2，jcas60#1，2026-11-24），请求在本库 spec_sources#54；整份 vendor、按键读，不按条登记；
 #              它的 vendor/spec_sources/__init__.py 是它自己的（与 fmcw_radar 一样），不在登记里。
 #              → #54 的 802.11bf 条目与 60.48 GHz 点（0d17de6，jcas60#3，2026-11-25），文件不变；它验收后关了 #54。
@@ -637,9 +640,9 @@ vendored:
             data/ieee802153c.yaml, data/liu2025.yaml, data/pa60.yaml, data/regulatory.yaml]
 
   - repo: fmcw_radar
-    at: e5e3549bbaa327aaf1deb4266b48a0524212f882
-    pin: 7340e8eab1b32c35023e19c82a7e49b6e3aa05ff
-    issue: "fmcw_radar#51"
+    at: bcfbe9627e7238d93373af0681a4b7afa26ec03c
+    pin: 852c41c2aec10ee1f2165bd73ee54359bbce303f
+    issue: "fmcw_radar#69"
     files: [reader.py, data/frontend60.yaml, data/atmosphere.yaml, data/radar_targets.yaml, data/adpll60.yaml,
             data/windows.yaml, data/regulatory.yaml]
 

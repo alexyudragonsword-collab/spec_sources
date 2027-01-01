@@ -3,6 +3,15 @@
 本文件按倒序记录实质性进展 —— 最新条目在本行正下方。每条保持简短（摘要 + 指针），
 结论沉淀进 `cairn/<topic>.md`。
 
+## 2027-01-01 · 验收 d2d_link 的 #83：pin `76f321f`（feat/83-accept）
+
+- PR #84 压缩合并为 main `76f321f`（2026-12-30），当天在 #83 答复；d2d_link 2027-01-01 回报：d2d_link#19 合并为 `417abd8`（父 `e6e0ae1`，改动在 `836a607`，0.19.5）。
+- 3 个 vendor 文件去掉 2 行出处头后与 `76f321f` 逐字节相同；它的 `vendor_check --strict` 对本库 3 verbatim。
+- 指纹（各目录跑各自的工具，BLAS 单线程）：4319 个值逐位相同，与它报的一致。**第一次只录到 4187 个**：这里没装 scikit-rf，它的工具把 Touchstone 那一段静默跳过；装上后是 4319。以后录 d2d_link 的指纹先装 `.[touchstone]`。
+- 它改成用 `ref` 读 `ucie.forwarded_clock_by_rate`（速率 / 4 只在 24 / 32 GT/s，6 / 8 GHz），写死的 `(24, 32)` 删了；`ucie.forwarded_clock_phase_ui` 有一条测试读。只查找，不按条登记。
+- `consumers.yaml`：d2d_link at `417abd8`、pin `76f321f`、issue d2d_link#19。2026-12-31 用户第一次说它回了，当时 #83 上没有新评论、它的 main 仍在 `bbc0ccb`，没有动任何东西。
+- 下一步：合并后关 #83。fmcw_radar 仍落后一个文件（#80 的 `radar_targets.yaml`）。
+
 ## 2026-12-30 · d2d_link 的 #83：前向时钟的两个相位是两根线的（feat/83-ucie-clock-phases）
 
 - d2d_link 报回：`ucie.forwarded_clock` 的 note 只写"相位 45° / 135°"，没说是谁的；它 0.15.0–0.18.8 读成一根时钟上的两个采样相位，读出一个不存在的改善（x1 残余 365.5 → 334.2 fs、眼宽 0.783 → 0.798 UI），0.19.0 改成正交的两根线。
